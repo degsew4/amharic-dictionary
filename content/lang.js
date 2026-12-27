@@ -96,7 +96,7 @@ function translitWord(word) {
   return { he, la };
 }
 function translit(text) {
-  const p = text.split(" ").map(translitWord);
+  const p = text.replace(/[፣፤]/g, ",").split(" ").map(translitWord);
   return { he: p.map((x) => x.he).join(" "), la: p.map((x) => x.la).join(" ") };
 }
 const SAME = { 4640: 4656, 4624: 4608, 4736: 4608, 4816: 4768, 4928: 4920 };

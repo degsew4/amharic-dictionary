@@ -4,5 +4,6 @@
 
 - `amharic-dictionary.apk`: האפליקציה להתקנה.
 - `content/`: התוכן, עם מניפסט חתום.
+- `lib/`: הטקסטים של הספרים הגדולים, שיורדים רק בפתיחת הספר. מקורות ורישיונות: `lib/README.md`.
 
 סיפורי הילדים: African Storybook ו-Storybooks Minnesota, ברישיונות Creative Commons BY ו-BY-NC (הקרדיט והרישיון מופיעים בסוף כל ספר). שמות מדינות ושפות: Unicode CLDR. גופנים: רישיון OFL. שאר התוכן נכתב בידי Claude ועדיין לא נבדק בידי דובר אמהרית.

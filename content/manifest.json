@@ -1,5 +1,5 @@
 {
-"v": 6,
+"v": 7,
 "minApp": 5,
 "apk": 5,
 "apkUrl": "https://github.com/degsew4/amharic-dictionary/raw/main/amharic-dictionary.apk",
@@ -57,6 +57,7 @@
 "books/covers.webp": "5d3df3a3320a098528ecf00e5e5923d4ca2e87cfe040d93f83d326926233f38c",
 "books.js": "85becb088e95b7e8fb79a8f363460e2979c69c5701d231a7bf93f3205a971a8f",
 "books2.js": "6b1bc8e6c6e77515f8794c8bf631be3c5a256237f5c67be2c6d74c0b638e9d9c",
+"books3.js": "a2713ac4b0c104eadd99f4843c6af59ffaa3854088b46db9a38d9d0ceba3a70f",
 "fonts/LICENSE-assistant.txt": "7eaf6282cfab122b99ffd62a122fc27b6c3c8f2c65b56ff9b3a25badbc64887d",
 "fonts/LICENSE-frank-ruhl-libre.txt": "4e9720b2544d946737e7dfe0027a62c23c7247f0144f08bc437cdcc2e6a7d828",
 "fonts/LICENSE-noto-serif-ethiopic.txt": "72606b23f312cb25973958f2892d4d2c2012deabadbf0f763232624a9649fc69",
@@ -69,8 +70,8 @@
 "fonts/frank-ruhl-libre-hebrew-700-normal.woff2": "31393003af6d3cb46c81e462d7c21f5b344d2a721d95ee4a5859c6d5439881cb",
 "fonts/frank-ruhl-libre-latin-700-normal.woff2": "8a0f4962ed6f3e0214067c769d22ead0cde400f2aec6f5d9cd5f0b797e8d3346",
 "fonts/noto-serif-ethiopic-ethiopic-700-normal.woff2": "2739eaa36c6981e964ea2ffabff8abda149d7e4832d73d10950f3e1b83d8b518",
-"index.html": "1d93228d1ee5ebc88d9b1efa3a23e8b2a517db66d9c5e77b7c500893f9b01e28",
-"lang.js": "8d023a9ac069b8509ba0b2aa5bb52444509b78f8b3eeb2f7b4db545e6a0aac92",
-"words.js": "f91198eb37c51364ce05c592214c9c96f34075d87dc5385788d5ccf525fad839"
+"index.html": "5fa949047a6c1492236982a01bc07cd5bc887fc9192a503bcc4f030eae649be2",
+"lang.js": "bbca24fd09620ae3060d78a8d33efd6e66191336658eb476052d8816cc94aacb",
+"words.js": "2bcdfe29f28829f301d6f508a02efb92e9602cb921e08e20cf21f4bc61682c1d"
 }
 }

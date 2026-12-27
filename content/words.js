@@ -2039,6 +2039,113 @@ const WORDS_TEXT = `
 ሥዕላዊ|מאויר|illustrated
 በረት|רפת, מכלאה|cattle pen, barn
 ሽልጦ|שילטו (לחם שטוח)|flatbread
+# סלנג ודיבור יומיומי
+አራዳ|ממולח, מגניב, ״ילד של העיר״|street-smart, cool, city-wise
+ፋራ|תמים, מיושן, ״לא מהעניינים״|naive, unhip
+አሪፍ|מגניב, אחלה|cool, great
+በጣም አሪፍ ነው|זה ממש מגניב|that's really cool
+ምርጥ|הכי טוב, מעולה|the best, top-notch
+ቀሽም|גרוע, חלש, ״על הפנים״|lame, poor quality
+ነቄ|מבין עניין, ער למה שקורה|in the know, alert
+ነቄ ነኝ|אני בעניינים, עליתי על זה|I'm onto it, I get it
+ጀለስ|חבר, אחי|buddy, pal
+ብሮ|אחי (מאנגלית)|bro
+አቦ|אחי, נו (מילת קריאה)|man!, dude (exclamation)
+ወዳጄ|ידידי|my friend
+ቺክ|בחורה, ״חתיכה״|girl, chick
+ጠበሰ ቺክ|התחיל עם בחורה (מילולית: טיגן)|picked up a girl (literally: fried)
+ጨላ|כסף, ״מזומנים״|money, cash
+ሽቀላ|עבודה להשגת כסף, פרנסה|hustle, making money
+ሸቀለ|הרוויח כסף, ״עשה קופה״|made some money
+ሸገር|אדיס אבבה (כינוי חיבה)|Addis Ababa (nickname)
+ቀፎ|מכשיר טלפון (מילולית: כוורת)|phone handset (literally: beehive)
+ሙድ|מצב רוח, אווירה|mood, vibe
+ሙድ ያዘ|צחק על מישהו, לעג|made fun of someone
+ፎገራ|מתיחה, צחוק על חשבון מישהו|kidding, pulling someone's leg
+ፎጋሪ|מותח אנשים, לץ|teaser, joker
+ሸወደ|עבד על מישהו, סידר אותו|tricked, fooled
+ጉራ|השווצה, רברבנות|bragging
+ጉረኛ|שוויצר|show-off
+አካበደ|הגזים, עשה מזה סיפור|exaggerated, made a big deal
+አታካብድ|אל תגזים, אל תעשה מזה סיפור (לגבר)|don't exaggerate (to a man)
+አታካብጂ|אל תגזימי, אל תעשי מזה סיפור (לאישה)|don't exaggerate (to a woman)
+ፈታ በል|תשתחרר, תירגע (לגבר)|loosen up, relax (to a man)
+ፈታ በይ|תשתחררי, תירגעי (לאישה)|loosen up, relax (to a woman)
+ደበረኝ|משעמם לי, נמאס לי|I'm bored, I'm fed up
+ደባሪ|מבאס, משעמם|boring, a downer
+ላሽ በል|עוף מפה, תסתלק|get lost, scram
+ችክ አለ|נדבק ולא מרפה, חפר|wouldn't let go, nagged
+ወፍ የለም|אין כלום, ״לא הולך״ (מילולית: אין ציפור)|nothing doing (literally: no bird)
+ይመችህ|סחתיין, שיהיה לך טוב (לגבר)|good on you, enjoy (to a man)
+ይመችሽ|סחתיין, שיהיה לך טוב (לאישה)|good on you, enjoy (to a woman)
+ተመችቶኛል|נוח לי, אהבתי את זה|I like it, it suits me
+ወይ ጉድ|איזה סיפור!, לא ייאמן|oh my!, unbelievable
+ኧረ ተው|די נו, עזוב אותך|come on, stop it
+ኧረ ባክህ|נו באמת (לגבר)|oh please, really? (to a man)
+በቃ|זהו, מספיק|enough, that's it
+ዝም ብሎ|סתם, בלי סיבה|just because, for no reason
+እንዴት ነው ነገሩ|מה העניינים?|how's it going?
+ሰላም ነው|הכול טוב? הכול טוב|all good? all good
+ምን ይሻላል|אז מה עושים?|so what should we do?
+ጣጣ የለም|אין בעיה, אין סיבוכים|no hassle
+ቀበጥ|מפונק, מפונקת|spoiled, pampered
+ማሬ|מותק (מילולית: הדבש שלי)|honey (literally: my honey)
+ውዴ|אהובי, אהובתי|my dear, darling
+ሆዴ|יקירי, יקירתי (מילולית: הבטן שלי)|my dear (literally: my belly)
+ዓለሜ|עולמי, נשמה שלי|my world, sweetheart
+የኔ ቆንጆ|יפה שלי|my beautiful
+# אמירות
+የአፍ ወለምታ በቅቤ አይታሽም|פליטת פה לא מרפאים בעיסוי של חמאה|A slip of the tongue cannot be healed by rubbing butter
+ሥራ ከመፍታት ልጄን ላፋታት|מרוב שאין מה לעשות, אגרום לבתי להתגרש (על מי שמשתעמם ועושה צרות)|Rather than sit idle, let me break up my daughter's marriage
+ወዳጅህ ማር ቢሆን ጨርሰህ አትላሰው|גם אם חברך הוא דבש, אל תלקק את כולו|Even if your friend is honey, don't lick him all up
+እግርህን በፍራሽህ ልክ ዘርጋ|מתח את רגליך לפי אורך המזרן שלך|Stretch your legs to the length of your mattress
+አልሸሽም ዞር አሉ|אני לא בורח, אמרו, והסתובבו ללכת|"I'm not fleeing," they said, and turned away
+ትከሻው ካበጠ ዝንጀሮም አንበሳ ይሆናል|כשהכתפיים מתנפחות, גם קוף נעשה אריה|When its shoulders swell, even a baboon becomes a lion
+ገበታ ለአዋቂ ወሬ ለጠያቂ|השולחן למי שיודע, והסיפור למי ששואל|The table for the wise, the news for the one who asks
+ስም ከመቃብር በላይ ይውላል|השם נשאר מעל הקבר|A name lives on above the grave
+የዘሩት ሁሉ አይበቅልም፣ የወለዱት ሁሉ አያድግም|לא כל מה שנזרע נובט, ולא כל מי שנולד גדל|Not all that is sown sprouts, not all who are born grow up
+ሆድ ያባውን ብቅል ያወጣዋል|מה שהבטן מסתירה, הלתת מוציא (נכנס יין יצא סוד)|What the belly hides, the malt brings out
+የእብድ ገላጋይ ድንጋይ ያቀብላል|מי שמפריד בין משוגעים מגיש להם אבנים|He who parts madmen hands them stones
+ሞኝና ወረቀት የያዙትን አይለቁም|טיפש ונייר לא מרפים ממה שתפסו|A fool and paper do not let go of what they hold
+ሞኝ ይስቃል፣ ብልህ ያለቅሳል|הטיפש צוחק, החכם בוכה|The fool laughs, the wise one weeps
+ማርና ወዳጅ በልኩ ነው|דבש וחבר, במידה|Honey and a friend, in moderation
+እሳት ቢዳፈን የጠፋ ይመስላል|אש מכוסה נראית כאילו כבתה|A covered fire seems to have gone out
+ያየ ቢሄድ የሰማ ይመጣል|מי שראה הולך, מי ששמע בא|When the one who saw leaves, the one who heard comes
+ብዙ ትዕግስት የጊደር ወተት ያስጠጣል|סבלנות רבה תשקה אותך גם בחלב של עגלה|Much patience lets you drink even a heifer's milk
+ዕቃ እንደባለቤቱ ነው|החפץ הוא כמו בעליו|A thing is like its owner
+ዋሾና ስንቅ እያደር ይቀላል|שקרן וצידה לדרך נעשים קלים יותר מיום ליום|A liar and provisions grow lighter by the day
+ሆድን በጎመን ቢደልሉት ጉልበት በዳገት ይለግማል|אם מרמים את הבטן בכרוב, הברכיים מתעצלות בעלייה|Fool the belly with cabbage, and the knees go lazy uphill
+ክረምትና ጊዜ የማያወጡት ምስጢር የለም|אין סוד שהגשם והזמן לא מגלים|There is no secret that rain and time do not reveal
+ሕመሙን የሸሸገ መድኃኒት የለውም|למי שמסתיר את מחלתו אין תרופה|He who hides his illness has no cure
+ለላም ቀንዷ አይከብዳትም|לפרה לא כבדות קרניה|A cow's horns are not heavy to her
+ለጋስ ቢለግስ አበደረ እንጂ አይሰጥም|הנדיב שנותן אינו נותן, הוא מלווה (וזה יחזור אליו)|When the generous give, they are lending, not giving
+ሌባውን ሌባ ሲሰርቀው እንዴት ይደንቀው|כמה מופתע הגנב כשגנב גונב ממנו|How amazed the thief is when a thief robs him
+ነብር ሳይገድል ቆዳውን ይስማማል|עוד לא הרג את הנמר, וכבר סוגר עסקה על העור|He bargains over the hide before killing the leopard
+አንድ ሲናገር ሁሉ ይሰማል፣ ሁሉ ቢናገር ማን ይሰማል|כשאחד מדבר כולם שומעים; אם כולם ידברו, מי ישמע?|When one speaks all hear; if all speak, who will hear?
+አህያውን ቢፈሩ ዳውላውን መቱ|פחדו מהחמור, אז היכו את השק|Afraid of the donkey, they beat its load
+አፍ ሲያመልጥ ራስ ሲመለጥ አይታወቅም|לא מרגישים מתי הפה נפלט ומתי הראש מקריח|One never notices when the tongue slips or the head goes bald
+አፍንጫን ቢመቱት ዓይን ያለቅሳል|כשמכים את האף, העין בוכה|Hit the nose, and the eye weeps
+አልጠግብ ባይ ሲተፋ ያድራል|מי שאומר ״לא שבעתי״ יקיא כל הלילה|He who says "I'm not full" spends the night vomiting
+እንደ አገሩ ይኖሩ እንደ ወንዙ ይሻገሩ|חיים לפי מנהג המקום, וחוצים לפי הנהר|Live by the custom of the land, cross by the way of the river
+እንግዳ ደራሽ ውሀ ፈሳሽ|אורח פתאומי הוא כמו מים שוטפים|An unexpected guest is like a sudden flood
+እናቷን አይተህ ልጅዋን አግባ|ראה את האם, והתחתן עם הבת|Look at the mother, then marry the daughter
+እውነትና ንጋት እያደር ይገለፃል|האמת והשחר מתגלים לאט לאט|Truth and dawn reveal themselves little by little
+እሾህ በእሾህ ይነቀላል፣ ገንዘብ በገንዘብ ይመለሳል|קוץ מוציאים בקוץ, וכסף מחזירים בכסף|A thorn is drawn with a thorn, money is repaid with money
+ከጅብ ጎሬ ሸሽቶ ጅብ ዋሻ|ברח ממאורת צבוע אל מערת צבוע|He fled a hyena's den into a hyena's cave
+ከእንጨት አጥር የሰው አጥር|טובה גדר של אנשים מגדר של עצים|Better a fence of people than a fence of wood
+ከዓይን ማየት የልብ ዕውቀት|טובה ידיעת הלב מראיית העיניים|Better the heart's knowledge than the eye's sight
+ከቤት ዶሮ ሲገኝ ከውጭ ቆቅ ይያዛል|בעזרת תרנגולת מהבית תופסים חוגלה בחוץ|With a hen from home, one catches a partridge outside
+ቤት ያለ አጥር ሰው ያለልብስ|בית בלי גדר הוא כמו אדם בלי בגד|A house without a fence is like a person without clothes
+ዕንቁራሪት ዝሆን አህል ብላ ተሰንጥቃ ሞተች|הצפרדע רצתה להיות גדולה כפיל, התפוצצה ומתה|The frog wanted to be as big as an elephant, burst and died
+ዘመን የሰጠው ቅል ድንጋይ ይሰብራል|דלעת שהזמן עומד לצידה שוברת אבן|A gourd favored by the times breaks a stone
+ዞሮ ዞሮ የዶሮ አንገት ከማሰሮ|בסופו של דבר צוואר התרנגולת מגיע לסיר|Sooner or later the chicken's neck ends in the pot
+የጉም ሌባ ጉሙ ሲለቅ የት ትገባ|גנב הערפל, לאן תיכנס כשהערפל יתפזר?|Thief of the fog, where will you hide when it lifts?
+ሁለት ባላ ትከል አንዱ ሲነቀል ባንዱ ተንጠልጠል|תקע שני עמודים: אם אחד נעקר, היתלה בשני|Plant two posts: if one is uprooted, hang on the other
+ሆዳም ቢሸከም የበላ ይመስለዋል|גם כשהגרגרן סוחב, נדמה לו שהוא אוכל|Even when carrying, the glutton thinks he has eaten
+ሳይጠሩት አቤት፣ ሳይልኩት ወዴት|״כן?״ בלי שקראו לו, ״לאן?״ בלי ששלחו אותו|"Yes?" without being called, "Where to?" without being sent
+በቅሎ ማን አባትህ ቢሉት ፈረስ አጐቴ አለ|שאלו את הפרד מי אביך, ענה: הסוס הוא דודי|Asked who his father was, the mule said: the horse is my uncle
+በእጅ የያዙት ወርቅ ስለመዳብ አንድ ነው|זהב שמחזיקים ביד נחשב כמו נחושת|Gold held in the hand is valued like copper
+ከሹም አይጣሉም፣ ከግንብ አይታገሉም|לא רבים עם שליט, ולא נאבקים בחומה|One does not quarrel with a chief or wrestle with a wall
 # משפטים שימושיים
 ስምህ ማን ነው?|מה שמך? (לגבר)|What is your name? (to a man)
 ስምሽ ማን ነው?|מה שמך? (לאישה)|What is your name? (to a woman)
