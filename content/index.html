@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>מילון אמהרי־עברי־אנגלי</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Assistant";font-weight:400;src:url(fonts/assistant-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+2000-206F}
+@font-face{font-family:"Assistant";font-weight:600;src:url(fonts/assistant-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+2000-206F}
+@font-face{font-family:"Assistant";font-weight:700;src:url(fonts/assistant-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+2000-206F}
+@font-face{font-family:"Assistant";font-weight:400;src:url(fonts/assistant-hebrew-400-normal.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Assistant";font-weight:600;src:url(fonts/assistant-hebrew-600-normal.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Assistant";font-weight:700;src:url(fonts/assistant-hebrew-700-normal.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Frank Ruhl Libre";font-weight:700;src:url(fonts/frank-ruhl-libre-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+2000-206F}
+@font-face{font-family:"Frank Ruhl Libre";font-weight:700;src:url(fonts/frank-ruhl-libre-hebrew-700-normal.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Noto Serif Ethiopic";font-weight:700;src:url(fonts/noto-serif-ethiopic-ethiopic-700-normal.woff2) format("woff2");unicode-range:U+030E,U+1200-1399,U+2D80-2DDE,U+AB01-AB2E}
+:root{color-scheme:light dark;--bg:#fff;--ink:#241513;--soft:#6d5752;--line:#e6d9d3;--red:#a81f24;--gold:#f4b52a;--blue:#23306b;--tint:#fff3d6;--link:#a81f24}
+@media (prefers-color-scheme:dark){:root{--bg:#17100f;--ink:#f7ece6;--soft:#bfa9a2;--line:#3d2b28;--red:#8a1a20;--gold:#f4b52a;--blue:#9fb0f5;--tint:#2f221a;--link:#ff9a8c}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Assistant,Arial,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1,h2{font-family:"Frank Ruhl Libre",serif;font-weight:700;line-height:1.1}
+h2{font-size:32px}
+.am{font-family:"Noto Serif Ethiopic","Abyssinica SIL",Nyala,Kefa,serif;font-weight:700;unicode-bidi:isolate;direction:ltr}
+.wrap{max-width:1120px;margin:auto;padding-left:max(16px,4vw);padding-right:max(16px,4vw)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;background:none;border:0;border-radius:6px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--red);color:#fff}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px;padding-top:12px;padding-bottom:12px}
+.bar h1{font-size:24px}
+nav{display:flex;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none;padding:9px clamp(7px,2vw,12px);min-height:44px;border-bottom:3px solid transparent}
+nav a[aria-current]{border-color:var(--gold);font-weight:700}
+.day{padding-top:12px;padding-bottom:28px;text-align:center}
+.day .am{font-size:clamp(56px,13vw,124px);line-height:1.25;overflow-wrap:anywhere}
+.day .mean{font:700 clamp(24px,4vw,34px)/1.2 "Frank Ruhl Libre",serif}
+.tibeb{display:block;width:100%;height:56px}
+</style>
+<header>
+  <div class="wrap bar"><h1>מילון אמהרי־עברי־אנגלי</h1>
+    <nav aria-label="ראשי"><a href="#words">מילון</a><a href="#favorites">מועדפים</a><a href="#practice">תרגול</a><a href="#letters">אותיות</a><a href="#library">ספרייה</a></nav></div>
+  <div class="wrap day" id="day"></div>
+  <svg class="tibeb" aria-hidden="true"><defs><pattern id="t" width="56" height="56" patternUnits="userSpaceOnUse">
+    <path fill="#23306b" d="M0 0h56v56H0z"/><path fill="#f4b52a" d="M0 0h56v5H0zM0 51h56v5H0zM28 8l20 20-20 20L8 28z"/>
+    <path fill="#a81f24" d="M28 15l13 13-13 13-13-13z"/><path fill="#fff" d="M28 22l6 6-6 6-6-6zM0 18l10 10L0 38zM56 18L46 28l10 10z"/>
+    <path fill="#a81f24" d="M0 23l5 5-5 5zM56 23l-5 5 5 5z"/></pattern></defs><rect width="100%" height="56" fill="url(#t)"/></svg>
+</header>
+<style>
+main{padding-top:28px;padding-bottom:56px}
+.find{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:12px}
+.find input,select{width:100%;min-height:52px;padding:8px 14px;background:var(--bg);border:2px solid var(--ink);border-radius:6px;font-size:18px}
+.count{color:var(--soft);padding-top:12px;padding-bottom:12px}
+.list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));column-gap:40px}
+.list li{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:12px;padding-bottom:12px}
+.list .txt{flex:1}
+.list .am{font-size:27px;line-height:1.35}
+.list .he{font-size:19px;font-weight:700}
+.en{font-size:17px}
+.tr{color:var(--soft);font-size:16px}.tr bdi{margin-inline-end:10px}
+.ic{width:44px;flex:none;display:grid;place-items:center;color:var(--link)}
+.ic svg{width:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ic[aria-pressed=true] svg{fill:var(--gold);stroke:var(--gold)}
+header .ic{color:#fff;display:inline-grid;vertical-align:middle}
+body:not(.voice) .say{display:none}
+.main{background:var(--red);color:#fff;font-weight:700;padding:8px 24px}
+.more{display:block;margin:20px auto 0}
+.empty{background:var(--tint);padding:28px;border-radius:6px;max-width:640px}
+@media(max-width:600px){.find{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="wrap">
+<section id="v-words">
+  <div class="find"><input id="q" type="search" placeholder="חיפוש: שלום, ሰላም, hello" aria-label="חיפוש במילון" autocomplete="off"><select id="cat" aria-label="קטגוריה"></select></div>
+  <p class="count" id="count" aria-live="polite"></p><ul class="list" id="list"></ul><button class="main more" id="more">הצג עוד</button>
+</section>
+<section id="v-favorites" hidden><h2>המועדפים שלי</h2><p class="count">נשמרים בטלפון הזה.</p><ul class="list" id="favs"></ul>
+  <p class="empty" id="nofav">עוד אין מועדפים. לחצו על הכוכב ליד מילה כדי לשמור אותה כאן ולתרגל אותה.</p></section>
+<style>
+.quiz{max-width:680px;margin:auto}
+.set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px;margin-bottom:16px}
+.set label{font-weight:600}
+@media(max-width:480px){.set{grid-template-columns:minmax(0,1fr)}}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.prog i{display:block;height:100%;background:var(--gold)}
+.ask{text-align:center;padding-top:28px;padding-bottom:28px;font-size:clamp(34px,8vw,58px);font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.ask small{display:block;font:400 18px Assistant,sans-serif;color:var(--soft)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opts button{border:2px solid var(--line);padding:12px;min-height:72px;font-size:20px;font-weight:700;overflow-wrap:anywhere}
+.opts button:not(:disabled):hover{border-color:var(--ink)}.opts button:disabled{cursor:default}
+.opts .ok{background:var(--gold);border-color:var(--gold);color:#241513}.opts .no{border-color:var(--link);color:var(--link);text-decoration:line-through}
+.after{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:76px;padding-top:12px;font-weight:600}
+</style>
+<section id="v-practice" hidden><div class="quiz"><h2>תרגול</h2>
+  <div class="set"><label>מילים<select id="qcat"></select></label><label>כיוון<select id="qdir"><option value="am">מאמהרית לעברית</option><option value="he">מעברית לאמהרית</option><option value="am-en">מאמהרית לאנגלית</option><option value="en">מאנגלית לאמהרית</option></select></label></div>
+  <div id="quiz"></div></div></section>
+<style>
+.fid{table-layout:fixed;width:100%;border-collapse:collapse;text-align:center;margin-top:16px}
+.fid th{font-weight:600;color:var(--soft);font-size:15px;padding:6px 0}
+.fid td{border:1px solid var(--line);padding:0}
+.fid button{width:100%;min-height:48px;font-size:clamp(21px,4.5vw,30px);border-radius:0}
+.fid button:hover,.fid button[aria-pressed=true]{background:var(--gold);color:#241513}
+.now{position:sticky;bottom:0;background:var(--blue);color:var(--bg);padding:12px 20px;display:flex;gap:20px;align-items:center;font-size:20px;border-radius:6px 6px 0 0}
+.now .am{font-size:44px;line-height:1.2}
+footer{border-top:1px solid var(--line);color:var(--soft);padding-top:20px;padding-bottom:32px;font-size:16px}
+footer p{max-width:70ch}
+</style>
+<section id="v-letters" hidden><h2>הפידל: האותיות האמהריות</h2>
+  <p>כל שורה היא עיצור, וכל עמודה היא תנועה. כותבים משמאל לימין. לחצו על אות כדי לראות איך היא נשמעת.</p>
+  <table class="fid" dir="ltr" id="fid"></table><div class="now" id="now" aria-live="polite"></div></section>
+<style>
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px 16px;margin-top:20px}
+.shelf a{color:inherit;text-decoration:none;display:block}
+.cov{display:block;padding-top:100%;background:url(books/covers.webp) 0 0/800% auto;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
+.shelf a:hover .cov{outline:3px solid var(--gold)}
+.shelf b,.shelf i{display:block;font-style:normal;line-height:1.35}.shelf .am{margin-top:8px;font-size:18px;text-align:right}
+.len{display:flex;flex-wrap:wrap;margin:16px 0 0 -8px}.len button{margin:0 0 8px 8px}
+.cov.t{position:relative;background:var(--c);color:#fff;overflow:hidden}.cov.t em{position:absolute;top:0;right:0;bottom:22%;left:0;display:grid;place-items:center;text-align:center;font-style:normal;font-size:25px;line-height:1.3;padding:10px;overflow-wrap:anywhere}
+.cov.t::after{content:'';position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(45deg,transparent 35%,#f4b52a 35% 65%,transparent 65%) 0 0/28px 28px,linear-gradient(-45deg,transparent 35%,#fff 35% 65%,transparent 65%) 0 0/28px 28px,#23306b}
+.ans{margin-top:12px}.ans button{border:2px solid var(--line);padding:6px 16px;font-weight:700}.ans>div{background:var(--tint);border-radius:6px;padding:10px 16px}.ans .am-t{margin-top:0}
+.page.plain{border-top:1px solid var(--line);margin-top:0;margin-bottom:0;padding-top:20px;padding-bottom:20px}
+.len button,.tools button{border:2px solid var(--line);padding:6px 11px}.len [aria-pressed=true],.tools [aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#241513;font-weight:700}
+.book{max-width:680px;margin:auto}.book h2{font-size:clamp(30px,7vw,44px);line-height:1.3;margin-top:12px;text-align:right}
+.book>a,.credit a{color:var(--link)}.book>a{display:inline-block;padding:10px 0;font-weight:700}
+.page{margin-top:32px;margin-bottom:32px}.pic{border-radius:6px;box-shadow:0 0 0 1px var(--line)}
+.am-t{font-size:calc(23px*var(--z,1));font-weight:500;line-height:1.75;margin-top:14px;direction:ltr;text-align:left}
+.am-t span{cursor:pointer;border-radius:4px}.am-t span:hover,.am-t .on{background:var(--gold);color:#241513}
+.en-t,.he-t{margin-top:6px;font-size:calc(17px*var(--z,1))}.en-t{direction:ltr;text-align:left;color:var(--soft)}.book:not([data-t=en]) .en-t,.book:not([data-t=he]) .he-t{display:none}
+.tools{margin:14px 0 16px}.tools span{display:grid;grid-auto-flow:column;justify-content:start;gap:8px;margin-top:8px}
+.cont{display:block;background:var(--tint);color:inherit;padding:12px 16px;border-radius:6px;margin-top:16px;text-decoration:none}
+.credit{border-top:1px solid var(--line);padding-top:16px;font-size:15px;color:var(--soft)}
+.pop{position:fixed;bottom:0;left:0;right:0;background:var(--blue);color:var(--bg);padding:12px 16px 16px;z-index:5}
+.pop>div{max-width:680px;margin:auto;display:flex;gap:12px;align-items:center}.pop p{flex:1}.pop p .am:first-child{font-size:28px;margin-left:12px}.pop .ic{color:inherit}
+</style>
+<section id="v-library" hidden><h2>ספרייה</h2><p><span id="bookn"></span> ספרים באמהרית עם תרגום לעברית ולאנגלית: סיפורים, אהבה, קומדיה, בדיחות וחידות. לחצו על מילה בסיפור כדי לראות מה היא אומרת.</p><a class="cont" id="cont" hidden></a>
+  <div class="len" id="len"></div><p id="morefolk" hidden><a href="https://ethiopianfolktales.com/" style="color:var(--link)">עוד כמעט 300 סיפורי עם באתר Ethiopian Folktales (דורש אינטרנט)</a></p><div class="shelf" id="shelf"></div></section>
+<section id="v-book" hidden><article class="book" id="book"></article><div class="pop" id="pop" aria-live="polite" hidden></div></section>
+</main>
+<style>.up{position:fixed;left:12px;right:12px;bottom:12px;z-index:9;background:#23306b;color:#fff;border-radius:6px;padding:10px 16px;display:flex;align-items:center}.up span{flex:1}.up button,.up a{background:#f4b52a;color:#241513;font-weight:700;padding:9px 16px;margin-right:12px;border-radius:6px;text-decoration:none}</style>
+<div class="up" id="up" role="status" hidden></div>
+<footer><div class="wrap"><p>גרסה 1.4, תוכן <span id="cv"></span></p><p id="voice"></p>
+<p>שמות המדינות והשפות לקוחים ממאגר Unicode CLDR. שאר התרגומים נכתבו בידי Claude ולא נבדקו בידי דובר אמהרית. התעתיק נוצר אוטומטית מהכתיב, ולכן הוא מקורב ואינו מסמן עיצורים כפולים.</p></div></footer>
+<script src="words.js"></script>
+<script src="lang.js"></script>
+<script src="books.js"></script>
+<script src="books2.js"></script>
+<script>var _a, _b;
+{
+  let drawList2 = function() {
+    const c = $("cat").value, found = searchWords(c ? W.filter((w) => w.cat === c) : W, $("q").value);
+    $("count").textContent = found.length ? found.length === 1 ? "תוצאה אחת" : `${found.length} תוצאות` : 'לא נמצאו תוצאות. נסו מילה קצרה יותר, או בחרו "כל הקטגוריות".';
+    $("list").innerHTML = found.slice(0, limit).map(row).join("");
+    $("more").hidden = found.length <= limit;
+  }, drawFavs2 = function() {
+    $("favs").innerHTML = W.filter((w) => fav.has(w.id)).map(row).join("");
+    $("nofav").hidden = fav.size > 0;
+  }, findVoice2 = function() {
+    voice = Native.hasVoice();
+    root.classList.toggle("voice", !!voice);
+    $("voice").innerHTML = voice ? "" : 'לא נמצא בטלפון קול אמהרי, ולכן כפתורי ההשמעה מוסתרים. אם מנוע הדיבור שלך מציע אמהרית, אפשר להתקין אותה בהגדרות.<br><button class="main" id="tts">הגדרות דיבור</button>';
+    if (!voice) $("tts").onclick = () => Native.voiceSettings();
+  }, startQuiz2 = function() {
+    const c = $("qcat").value, pool = c === "*fav" ? W.filter((w) => fav.has(w.id)) : c ? W.filter((w) => w.cat === c) : W;
+    Q = { todo: mix(pool).slice(0, 10), done: 0, first: 0, missed: /* @__PURE__ */ new Set() };
+    Q.total = Q.todo.length;
+    ask2();
+  }, ask2 = function() {
+    const w = Q.todo[0], dir = $("qdir").value, fromAm = dir.startsWith("am"), side = dir.endsWith("en") ? "en" : "he", mean = (x) => `<bdi lang="${side}">${esc(x[side])}</bdi>`;
+    if (!Q.total) return $("quiz").innerHTML = '<p class="empty">אין מועדפים לתרגל. סמנו כמה מילים בכוכב, או בחרו קטגוריה.</p>';
+    if (!w) {
+      $("quiz").innerHTML = `<div class="ask">${Q.first} מתוך ${Q.total}<small>ענית נכון בניסיון הראשון</small></div>${Q.missed.size ? `<h2>כדאי לחזור על</h2><ul class="list">${[...Q.missed].map(row).join("")}</ul>` : ""}<button class="main more" id="again">סבב נוסף</button>`;
+      return $("again").onclick = startQuiz2;
+    }
+    const seen2 = /* @__PURE__ */ new Set([w.he, w.am, w.en]), wrong = [];
+    for (const x of [...mix(W.filter((x2) => x2.cat === w.cat)), ...mix(W)]) if (wrong.length < 3 && ![x.he, x.am, x.en].some((v) => seen2.has(v))) {
+      wrong.push(x);
+      seen2.add(x.he).add(x.am).add(x.en);
+    }
+    const opts = mix([w, ...wrong]);
+    $("quiz").innerHTML = `<div class="prog"><i style="width:${Q.done / Q.total * 100}%"></i></div>
+    <div class="ask">${fromAm ? `<bdi class="am" lang="am">${esc(w.am)}</bdi><small>${w.tr}</small>` : mean(w)}</div>
+    <div class="opts">${opts.map((o) => fromAm ? `<button>${mean(o)}</button>` : `<button><bdi class="am" lang="am">${esc(o.am)}</bdi></button>`).join("")}</div><div class="after" id="after" aria-live="polite"></div>`;
+    const B = [...$("quiz").querySelectorAll(".opts button")];
+    B.forEach((b, i) => b.onclick = () => {
+      const ok = opts[i] === w;
+      B.forEach((x) => x.disabled = true);
+      B[opts.indexOf(w)].classList.add("ok");
+      Q.todo.shift();
+      if (ok) {
+        Q.done++;
+        if (!Q.missed.has(w)) Q.first++;
+      } else {
+        b.classList.add("no");
+        Q.missed.add(w);
+        Q.todo.push(w);
+      }
+      $("after").innerHTML = `<span>${ok ? "נכון!" : "לא הפעם. המילה תחזור בהמשך."}</span><button class="main" id="next">המשך</button>`;
+      $("next").onclick = ask2;
+      $("next").focus();
+    });
+  }, showLetter2 = function(b) {
+    var _a2;
+    (_a2 = $("fid").querySelector("[aria-pressed=true]")) == null ? void 0 : _a2.removeAttribute("aria-pressed");
+    b.setAttribute("aria-pressed", true);
+    const ch = b.textContent, t = translit(ch), r = b.dataset.r, twin = TWIN[r], ex = W.find((w) => w.am.startsWith(ch)) || W.find((w) => w.am.includes(ch));
+    $("now").innerHTML = `<span class="am">${ch}</span><span><bdi>${t.he}</bdi> · <bdi>${t.la}</bdi>${twin ? ` (נשמעת כמו <bdi class="am">${String.fromCodePoint(twin.codePointAt(0) + +b.dataset.k)}</bdi>)` : ""}${ex ? `<br>למשל <bdi class="am" style="font-size:22px">${esc(ex.am)}</bdi>, ${esc(ex.he)}, <bdi lang="en">${esc(ex.en)}</bdi>` : ""}</span>`;
+  }, drawShelf2 = function() {
+    const last = BOOKS.find((b) => b.id === seen.last), at = last && seen[last.id];
+    $("cont").hidden = !(last && at < last.pages.length);
+    if (last) {
+      $("cont").href = "#book-" + last.id;
+      $("cont").innerHTML = `<b>המשך קריאה:</b> ${esc(last.he)}, עמוד ${at} מתוך ${last.pages.length}`;
+    }
+    $("len").innerHTML = ["", ...Object.keys(GENRE)].map((l) => `<button data-len="${l}" aria-pressed="${l === bookLen}">${GENRE[l] || "הכול"}</button>`).join("");
+    $("morefolk").hidden = bookLen !== "folk";
+    const rows = Math.ceil(PICS / 8), cover = (b) => b.cov === void 0 ? `<span class="cov t am" style="--c:${TINT[b.g]}"><em>${esc(b.am)}</em></span>` : `<span class="cov" style="background-position:${b.cov % 8 / 7 * 100}% ${(b.cov >> 3) / (rows - 1) * 100}%"></span>`;
+    $("shelf").innerHTML = BOOKS.map((b) => bookLen && b.g !== bookLen ? "" : `<a href="#book-${b.id}">${cover(b)}<b class="am" lang="am">${esc(b.am)}</b><b>${esc(b.he)}</b><i class="tr">${b.pages.length} ${unit(b)}${b.read ? " · יש הקראה" : ""}${seen[b.id] >= b.pages.length ? "<br><b>נקרא עד הסוף</b>" : ""}</i></a>`).join("");
+  }, drawBook2 = function(id) {
+    const b = BOOKS.find((x) => x.id === id), n = b.pages.length, G = Math.min(5, n), R = Math.ceil(n / G), [kind, ver] = b.lic.split("/");
+    const tap = (t) => t.split(/(\s+)/).map((x) => /[\u1200-\u135f]/.test(x) ? `<span>${esc(x)}</span>` : esc(x)).join("");
+    $("book").innerHTML = `<a href="#library">חזרה לכל הספרים</a><h2 class="am" lang="am">${esc(b.am)}</h2><p><b>${esc(b.he)}</b> · <bdi lang="en">${esc(b.en)}</bdi></p>
+    <div class="tools"><span id="trans" role="group" aria-label="תרגום"><button data-t="he">עברית</button><button data-t="en">אנגלית</button><button data-t="">בלי תרגום</button></span><span id="zoom" role="group" aria-label="גודל האותיות"><button data-z="-1" aria-label="הקטנת האותיות">א−</button><button data-z="1" aria-label="הגדלת האותיות">א+</button></span></div>${b.read ? `<a href="https://global-asp.github.io/storybooks-minnesota/stories/am/${b.id}/">האזנה להקראה באתר הספר (דורש אינטרנט)</a>` : ""}
+    ${b.pages.map((p, i) => `<div class="page${b.r ? "" : " plain"}">${b.r ? `<div class="pic" style="padding-top:${b.r * 100}%;background-image:url(books/${b.id}.webp);background-size:${G * 100}% auto;background-position:${G > 1 ? i % G / (G - 1) * 100 : 0}% ${R > 1 ? Math.floor(i / G) / (R - 1) * 100 : 0}%"></div>` : ""}<p class="am-t am" lang="am">${tap(p[0])}</p><p class="he-t">${esc(p[2])}</p><p class="en-t" lang="en">${esc(p[1])}</p>${p[3] ? `<div class="ans"><button data-ans>גילוי התשובה</button><div hidden><p class="am-t am" lang="am">${tap(p[3][0])}</p><p class="he-t"><b>${esc(p[3][2])}</b></p><p class="en-t" lang="en">${esc(p[3][1])}</p></div></div>` : ""}<button class="ic say" data-say="${esc(p[0])}" aria-label="השמעת העמוד">${SAY}</button></div>`).join("")}
+    ${b.o ? `<p class="credit">${b.o === "o" ? "נכתב במיוחד למילון הזה" : "לפי מעשיות ובדיחות עממיות, בניסוח חדש"} בידי Claude, באמהרית, בעברית ובאנגלית. דובר אמהרית עוד לא בדק את הטקסט.</p>` : `<p class="credit">כתיבה: <bdi>${esc(b.by)}</bdi>. איורים: <bdi>${esc(b.ill)}</bdi>. תרגום לאמהרית: <bdi>${esc(b.tr)}</bdi>. מקור: African Storybook. רישיון: <a href="https://creativecommons.org/licenses/${b.lic}/">CC ${kind.toUpperCase()} ${ver}</a>. התמונות הוקטנו, והטקסט תורגם לעברית בידי Claude.</p>`}`;
+    const T = (v) => {
+      $("book").dataset.t = v;
+      $("trans").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.t === v));
+    };
+    T(load("dict-tr", "he"));
+    $("trans").onclick = (e) => {
+      const x = e.target.closest("button");
+      if (x) {
+        save("dict-tr", x.dataset.t);
+        T(x.dataset.t);
+      }
+    };
+    let z = load("dict-zoom", 1);
+    const Z = () => $("book").style.setProperty("--z", z);
+    Z();
+    $("zoom").onclick = (e) => {
+      const x = e.target.closest("button");
+      if (x) {
+        z = Math.min(1.8, Math.max(0.8, z + x.dataset.z * 0.15));
+        save("dict-zoom", z);
+        Z();
+      }
+    };
+    bookEye == null ? void 0 : bookEye.disconnect();
+    const pages = [...$("book").querySelectorAll(".page")];
+    bookEye = new IntersectionObserver((es) => es.forEach((x) => {
+      if (x.isIntersecting) {
+        const n2 = pages.indexOf(x.target.parentNode) + 1;
+        if (n2 > (seen[b.id] || 0)) seen[b.id] = n2;
+        seen.last = b.id;
+        save("dict-read", seen);
+      }
+    }));
+    const back = seen.last === b.id && seen[b.id] > 1 && seen[b.id] < b.pages.length ? pages[seen[b.id] - 1] : null;
+    pages.forEach((p) => bookEye.observe(p.querySelector(".am-t")));
+    return back;
+  }, route2 = function() {
+    const h = location.hash.slice(1), bid = BOOKS.some((b) => "book-" + b.id === h) && h.slice(5);
+    const v = bid ? "book" : h !== "book" && VIEWS.includes(h) ? h : "words", from = view;
+    if (from === "library") shelfY = scrollY;
+    view = v;
+    $("pop").hidden = true;
+    VIEWS.forEach((x) => $("v-" + x).hidden = x !== v);
+    document.querySelectorAll("nav a").forEach((a) => a.hash === "#" + (v === "book" ? "library" : v) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+    $("day").hidden = v !== "words";
+    if (v === "favorites") drawFavs2();
+    if (v === "practice" && !(Q == null ? void 0 : Q.todo.length)) startQuiz2();
+    if (v === "library") drawShelf2();
+    if (v !== "book") bookEye == null ? void 0 : bookEye.disconnect();
+    const back = v === "book" ? drawBook2(bid) : null;
+    scrollTo(0, v === "library" && from === "book" ? shelfY : 0);
+    back == null ? void 0 : back.scrollIntoView();
+  };
+  var drawList = drawList2, drawFavs = drawFavs2, findVoice = findVoice2, startQuiz = startQuiz2, ask = ask2, showLetter = showLetter2, drawShelf = drawShelf2, drawBook = drawBook2, route = route2;
+  const $ = (id) => document.getElementById(id), root = document.body;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const W = parseWords(WORDS_TEXT), byId = new Map(W.map((w) => [w.id, w])), cats = [...new Set(W.map((w) => w.cat))];
+  const load = (k, d) => {
+    var _a2;
+    try {
+      return (_a2 = JSON.parse(localStorage.getItem(k))) != null ? _a2 : d;
+    } catch (e) {
+      return d;
+    }
+  };
+  const save = (k, v) => {
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+    } catch (e) {
+    }
+  };
+  let fav = new Set(load("dict-fav", []).filter((i) => byId.has(i))), limit = 40, voice = null;
+  const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.500 4.400 1.100 6.300L12 17.400 6.400 20.400l1.100-6.300L3 9.700l6.200-.9z"/></svg>';
+  const SAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/></svg>';
+  const btns = (w) => `<button class="ic say" data-say="${esc(w.am)}" aria-label="השמעה: ${esc(w.am)}">${SAY}</button><button class="ic" data-fav="${esc(w.id)}" aria-pressed="${fav.has(w.id)}" aria-label="מועדף: ${esc(w.he)}">${STAR}</button>`;
+  const tr = (w) => `<div class="tr"><bdi>${w.tr}</bdi><bdi>${w.la}</bdi></div>`;
+  const row = (w) => `<li><div class="txt"><bdi class="am" lang="am">${esc(w.am)}</bdi>${tr(w)}<div class="he">${esc(w.he)}</div><div class="en"><bdi lang="en">${esc(w.en)}</bdi></div></div>${btns(w)}</li>`;
+  const now = /* @__PURE__ */ new Date(), dayNo = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
+  const single = W.filter((w) => !w.am.includes(" ") && w.am.length > 2 && !/פעלים|קישור|ניבים|משפטים|דקדוק|מדינות|שפות|סיפורים/.test(w.cat)), day = single[dayNo * 137 % single.length];
+  $("day").innerHTML = `<p>המילה של היום</p><div class="am" lang="am">${esc(day.am)}</div><p>${day.tr} · <bdi>${day.la}</bdi></p><p class="mean">${esc(day.he)}</p><p style="font-size:20px"><bdi lang="en">${esc(day.en)}</bdi></p>${btns(day)}`;
+  $("cat").innerHTML = `<option value="">כל הקטגוריות</option>` + cats.map((c) => `<option>${esc(c)}</option>`).join("");
+  $("q").oninput = $("cat").onchange = () => {
+    limit = 40;
+    drawList2();
+  };
+  $("more").onclick = () => {
+    limit += 80;
+    drawList2();
+  };
+  window.voiceChanged = findVoice2;
+  findVoice2();
+  document.addEventListener("click", (e) => {
+    const s = e.target.closest("[data-say]"), f = e.target.closest("[data-fav]");
+    if (s && voice) Native.speak(s.dataset.say);
+    if (f) {
+      const id = f.dataset.fav;
+      fav.has(id) ? fav.delete(id) : fav.add(id);
+      save("dict-fav", [...fav]);
+      document.querySelectorAll("[data-fav]").forEach((b) => b.setAttribute("aria-pressed", fav.has(b.dataset.fav)));
+      if ($("v-favorites").hidden) drawFavs2();
+    }
+  });
+  const mix = (a) => {
+    a = [...a];
+    for (let i = a.length; i > 1; ) {
+      const j = Math.random() * i-- | 0;
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  let Q;
+  $("qcat").innerHTML = '<option value="">כל המילון</option><option value="*fav">המועדפים שלי</option>' + cats.map((c) => `<option>${esc(c)}</option>`).join("");
+  $("qcat").onchange = $("qdir").onchange = startQuiz2;
+  const ROWS = [..."ሀለሐመሠረሰሸቀበተቸኀነኘአከኸወዐዘዠየደጀገጠጨጰጸፀፈፐ"], TWIN = { ሐ: "ሀ", ኀ: "ሀ", ሠ: "ሰ", ዐ: "አ", ፀ: "ጸ" };
+  $("fid").innerHTML = "<tr>" + ["e", "u", "i", "a", "é", "ə", "o"].map((v) => `<th>${v}</th>`).join("") + "</tr>" + ROWS.map((r) => "<tr>" + [0, 1, 2, 3, 4, 5, 6].map((k) => `<td><button class="am" lang="am" data-r="${r}" data-k="${k}">${String.fromCodePoint(r.codePointAt(0) + k)}</button></td>`).join("") + "</tr>").join("");
+  $("fid").onclick = (e) => {
+    const b = e.target.closest("button");
+    if (b) showLetter2(b);
+  };
+  showLetter2($("fid").querySelectorAll("button")[42]);
+  const index = /* @__PURE__ */ new Map();
+  W.forEach((w) => {
+    if (!index.has(w.n.am)) index.set(w.n.am, w);
+  });
+  const unit = (b) => b.g === "jokes" ? "בדיחות" : b.g === "riddles" ? "עמודים" : "עמודים";
+  let bookLen = "", shelfY = 0, bookEye;
+  const GENRE = { kids: "סיפורי ילדים", folk: "טרת־טרת (סיפורי עם)", love: "אהבה", comedy: "קומדיה", jokes: "בדיחות", riddles: "אנקוקליש (חידות)" };
+  const TINT = { folk: "#a81f24", love: "#b8336a", comedy: "#c4570c", jokes: "#0b6e75", riddles: "#23306b" };
+  const FOLK = "0004 0066 0072 0111 0141 0158 0166 0204 0207 0304 0337 0343".split(" "), FUN = ["0001", "0121"], PICS = BOOKS.length;
+  BOOKS.forEach((b, i) => {
+    b.cov = i;
+    b.g = FOLK.includes(b.id) ? "folk" : FUN.includes(b.id) ? "comedy" : "kids";
+  });
+  BOOKS.unshift(...MORE);
+  $("bookn").textContent = BOOKS.length;
+  let seen = load("dict-read", {});
+  $("len").onclick = (e) => {
+    const b = e.target.closest("button");
+    if (b) {
+      bookLen = b.dataset.len;
+      drawShelf2();
+    }
+  };
+  $("book").addEventListener("click", (e) => {
+    var _a2;
+    const a = e.target.closest("[data-ans]");
+    if (a) {
+      a.hidden = true;
+      a.nextSibling.hidden = false;
+      return;
+    }
+    const s = e.target.closest(".am-t span");
+    if (!s) return;
+    (_a2 = $("book").querySelector(".on")) == null ? void 0 : _a2.classList.remove("on");
+    s.classList.add("on");
+    const raw = s.textContent.replace(/[^\u1200-\u135f]/g, ""), r = lookupWord(index, raw), t = translit(raw);
+    $("pop").hidden = false;
+    $("pop").innerHTML = `<div><p><bdi class="am" lang="am">${esc(raw)}</bdi><bdi>${t.he}</bdi><br>${(r == null ? void 0 : r.name) ? "שם של דמות בסיפור" : r ? `${r.exact ? "" : `כנראה מ־<bdi lang="am">${esc(r.w.am)}</bdi>: `}<b>${esc(r.w.he)}</b> · <bdi lang="en">${esc(r.w.en)}</bdi>` : "המילה הזאת עוד לא במילון. אפשר להיעזר בתרגום של העמוד."}</p>${(r == null ? void 0 : r.w) ? btns(r.w) : ""}<button class="ic" id="popx" aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
+    $("popx").onclick = () => {
+      $("pop").hidden = true;
+      s.classList.remove("on");
+    };
+  });
+  const VIEWS = ["words", "favorites", "practice", "letters", "library", "book"];
+  let view = "";
+  addEventListener("hashchange", route2);
+  window.updateReady = () => {
+    $("up").innerHTML = "<span>הגיע תוכן חדש.</span><button>הצגה</button>";
+    $("up").hidden = false;
+    $("up").querySelector("button").onclick = () => Native.showUpdate();
+  };
+  window.newApp = (url) => {
+    if ($("up").hidden) {
+      $("up").innerHTML = '<span>יש גרסה חדשה של האפליקציה.</span><a href="' + esc(url) + '">הורדה</a>';
+      $("up").hidden = false;
+    }
+  };
+  $("cv").textContent = Native.contentVersion();
+  const hot = (_a = window.claude) == null ? void 0 : _a.hot;
+  (_b = hot == null ? void 0 : hot.snapshot) == null ? void 0 : _b.call(hot, () => ({ q: $("q").value, c: $("cat").value }));
+  const start = (d) => {
+    if (d == null ? void 0 : d.q) $("q").value = d.q;
+    if (d == null ? void 0 : d.c) $("cat").value = d.c;
+    drawList2();
+    drawFavs2();
+    route2();
+  };
+  (hot == null ? void 0 : hot.ready) ? hot.ready(start) : start(hot == null ? void 0 : hot.data);
+  Native.ready();
+}
+</script>
+</body>
+</html>
