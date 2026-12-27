@@ -139,7 +139,7 @@ footer p{max-width:70ch}
 .pop{position:fixed;bottom:0;left:0;right:0;background:var(--blue);color:var(--bg);padding:12px 16px 16px;z-index:5}
 .pop>div{max-width:680px;margin:auto;display:flex;gap:12px;align-items:center}.pop p{flex:1}.pop p .am:first-child{font-size:28px;margin-left:12px}.pop .ic{color:inherit}
 </style>
-<section id="v-library" hidden><h2>ספרייה</h2><p><span id="bookn"></span> ספרים: ספרי מופת באמהרית, קלאסיקה עולמית וספרות עברית, וגם סיפורים קצרים, בדיחות וחידות עם תרגום. לחצו על מילה באמהרית כדי לראות מה היא אומרת.</p><a class="cont" id="cont" hidden></a>
+<section id="v-library" hidden><h2>ספרייה</h2><p><span id="bookn"></span> ספרים באמהרית: ספרי מופת, סיפורי ילדים וסיפורי עם, אהבה, קומדיה, בדיחות וחידות. לספרים הקצרים יש גם תרגום. לחצו על מילה באמהרית כדי לראות מה היא אומרת.</p><a class="cont" id="cont" hidden></a>
   <div class="len" id="len"></div><p id="morefolk" hidden><a href="https://ethiopianfolktales.com/" style="color:var(--link)">עוד כמעט 300 סיפורי עם באתר Ethiopian Folktales (דורש אינטרנט)</a></p><p id="offline"></p><div class="shelf" id="shelf"></div></section>
 <section id="v-book" hidden><article class="book" id="book"></article><div class="pop" id="pop" aria-live="polite" hidden></div></section>
 </main>
@@ -414,8 +414,8 @@ footer p{max-width:70ch}
   });
   const unit = (b) => b.g === "jokes" ? "בדיחות" : b.g === "riddles" ? "עמודים" : "עמודים";
   let bookLen = "", shelfY = 0, bookEye;
-  const GENRE = { amharic: "ספרי מופת באמהרית", classic: "קלאסיקה עולמית", plays: "מחזות", hebrew: "ספרות עברית", poems: "שירה עברית", sayings: "פתגמים ואמירות", kids: "סיפורי ילדים", folk: "טרת־טרת (סיפורי עם)", love: "אהבה", comedy: "קומדיה", jokes: "בדיחות", riddles: "אנקוקליש (חידות)" };
-  const TINT = { amharic: "#1f6b3a", classic: "#7a3b12", plays: "#6b2358", hebrew: "#1f4e8c", poems: "#8a2f4f", sayings: "#0b6e75", folk: "#a81f24", love: "#b8336a", comedy: "#c4570c", jokes: "#0b6e75", riddles: "#23306b" };
+  const GENRE = { amharic: "ספרי מופת באמהרית", sayings: "פתגמים ואמירות", kids: "סיפורי ילדים", folk: "טרת־טרת (סיפורי עם)", love: "אהבה", comedy: "קומדיה", jokes: "בדיחות", riddles: "אנקוקליש (חידות)" };
+  const TINT = { amharic: "#1f6b3a", sayings: "#0b6e75", folk: "#a81f24", love: "#b8336a", comedy: "#c4570c", jokes: "#0b6e75", riddles: "#23306b" };
   const FOLK = "0004 0066 0072 0111 0141 0158 0166 0204 0207 0304 0337 0343".split(" "), FUN = ["0001", "0121"], PICS = BOOKS.length;
   BOOKS.forEach((b, i) => {
     b.cov = i;
@@ -457,6 +457,11 @@ footer p{max-width:70ch}
   async function drawOffline(note) {
     const keys = await store("readonly", (t) => t.getAllKeys()).catch(() => null);
     if (!keys || getting) return;
+    const live = BIG.map((b) => b.id + b.h), old = keys.filter((k) => !live.includes(k));
+    if (old.length) store("readwrite", (t) => {
+      old.forEach((k) => t.delete(k));
+      return t.count();
+    }).catch(() => 0);
     const need = BIG.filter((b) => !keys.includes(b.id + b.h)), mb = Math.ceil(need.reduce((s, b) => s + b.kb, 0) / 1024);
     $("offline").innerHTML = need.length ? `${note || "ספר גדול יורד בפתיחה הראשונה ואז נשמר לקריאה בלי אינטרנט."}<br><button>הורדת כל הספרים הגדולים (עד ${mb} מ״ב)</button>` : "כל הספרים הגדולים שמורים לקריאה בלי אינטרנט.";
     if (need.length) $("offline").querySelector("button").onclick = async () => {
@@ -483,7 +488,6 @@ footer p{max-width:70ch}
   };
   const tap = (t) => t.split(/(\s+)/).map((x) => /[\u1200-\u135f]/.test(x) ? `<span>${esc(x)}</span>` : esc(x)).join("");
   const SRC = {
-    by: (b) => `הטקסט הוקלד והוגה בידי מתנדבי <a href="https://benyehuda.org/${b.mid ? "read/" + b.mid : ""}">פרויקט בן־יהודה</a> ונמצא ברשות הציבור. החלוקה לחלקים נוספה כאן.`,
     geez: () => 'הטקסט הוקלד במסגרת <a href="https://github.com/geezorg/ebooks">Ge’ez Frontier Foundation</a>, רישיון <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. ההקלדה לא עברה הגהה, ולכן ייתכנו שגיאות. הקדמות ומפתחות של מוציאים לאור הושמטו, והחלוקה לחלקים נוספה כאן.',
     prov: () => 'האוסף מבוסס על <a href="https://github.com/geezorg/ebooks">אוסף הפתגמים שב־geezorg</a> (רישיון GPL). פתגמים על דת, מוצא, נשים ומחלות סוננו לפי מילות מפתח, אבל הפתגמים לא נבדקו אחד אחד.'
   };
