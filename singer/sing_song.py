@@ -23,14 +23,16 @@ def convert(ck, src, f0, voice, W, shift=0, cfg=2.0):
     g = resample_poly(src, 3, 2); n = min(len(g) // 480, len(f0)); np.savez(W / 'job.npz', pt=p / np.abs(p).max() * .7, gt=g[:n * 480], ptf=f[s:s + w], gtf=f0[:n], shift=shift, cfg=cfg)
     if not run([str(HERE / 'sv/bin/python'), str(HERE / 'svc.py'), str(HERE / 'sx'), ck, str(W / 'job.npz'), str(W / 'out.npy')], False): return None
     return np.load(W / 'out.npy')
-def main(song, part, takes=5, bands=2, am=os.path.expanduser('~/.local/bin/acemusic')):
+def main(song, part, takes=12, bands=2, am=os.path.expanduser('~/.local/bin/acemusic')):
     from ear import Ear, clarity
     song = json.load(open(song)); P = dict(song[part]); W = pathlib.Path('work_' + part); W.mkdir(exist_ok=True); R = pathlib.Path('result'); shutil.rmtree(R, ignore_errors=True); R.mkdir()
     sh = A.best_shift(P); say('העברת סולם:', sh, 'חצאי טונים'); band_abc = A.shift_abc(P['abc'], sh + 12); P['abc'] = A.shift_abc(P['abc'], sh)
     # 1. the voice
     lines = (HERE / 'lines.txt').read_text(encoding='utf-8').split('\n'); say('הקול לומד לחתוך הברות'); sp = A.Speaker(); sp.m.speaking_rate = A.O['rate']; sp.study(lines + [w for w, _ in A.lines_of(P)[0]])
     E = Ear(); say(f'שר כל שורה {takes} פעמים ובוחר את הברורה')
-    v, f50, times = A.vocal(P, sp.say, ear=lambda y, w: clarity(E.hear(y), w), takes=takes, log=lambda w, s: say(s, w)); dry, heard = E.score(v, times); say('בהירות השירה:', dry)
+    last = {}
+    def hear(y, w): h = E.hear(y); last[w] = h; return clarity(h, w)
+    v, f50, times = A.vocal(P, sp.say, ear=hear, takes=takes, log=lambda w, s: say(f'{max(s):.0f}', w, '' if max(s) >= 20 else '| נשמע: ' + last[w])); dry, heard = E.score(v, times); say('בהירות השירה:', dry)
     spoken = np.concatenate([np.r_[sp.say(w, 0)[0], np.zeros(2000)] for w, _ in A.lines_of(P)[0][:8]]); sf.write(W / 'dry.wav', v, A.SR); sf.write(W / 'spoken.wav', spoken, A.SR); del sp; E.close()
     # 2. a smoother singing voice
     say('המרה לקול שירה'); ck = setup(); y = convert(ck, v, f50, resample_poly(spoken, 3, 2), W); smooth = 0

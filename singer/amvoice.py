@@ -90,9 +90,10 @@ class Speaker:
         for i, l in enumerate(lines):
             w, sp = self.raw(l, 500 + i); F, _ = al.features(w); ph = al.phones(l); data.append((F, ph, al.guess(ph, sp, len(F))))
         self.al = al.Aligner().fit(data, rounds); return self
-    def say(self, line, seed=0):
+    def say(self, line, seed=0, rate=None):
         """audio and, per syllable, [(is_vowel, start, end)...] in seconds"""
         import align as al
+        self.m.speaking_rate = rate or O['rate']
         wav, sp = self.raw(line, seed); F, _ = al.features(wav); L = self.al.letters(F, al.phones(line), len(sp)); words = syllables(line); segs, k = [], 0
         for w in words:
             for s in w:
@@ -183,6 +184,7 @@ def shift_abc(abc, n):
 def best_shift(part, want=50):
     """moves the melody into a comfortable male range"""
     n = [x[2] for _, N in lines_of(part)[0] for x in N]; return int(round(want - np.median(n)))
+WAYS = [{}, {}, dict(rate=.75), dict(rate=1.05, share=.62), dict(wob=1., vib=.1), dict(rate=.7, coda=.36), dict(share=.45, glide=.03), dict(rate=.82, wob=.9)]
 def vocal(part, say, seed=0, shift=0, steady=False, ear=None, takes=1, log=None):
     """Whole dry vocal line, its pitch every 20 ms and the line times. With an ear, every line keeps its clearest take."""
     L, total, _ = lines_of(part); n = int((total + 2) * SR); out = np.zeros(n); f50 = np.zeros(int((total + 2) * 50) + 1); times = []; memo = {}
@@ -193,8 +195,10 @@ def vocal(part, say, seed=0, shift=0, steady=False, ear=None, takes=1, log=None)
         if key not in memo:
             c = []
             for k in range(takes if ear else 1):
-                wav, segs, _ = say(words, seed + 100 * k + sum(map(ord, words)) % 97); y = sing(wav, segs, assign(rel, len(segs)), end - t00, seed + k, steady)
+                keep = dict(O); O.update(WAYS[k % len(WAYS)] if ear else {})      # each take is delivered a little differently
+                wav, segs, _ = say(words, seed + 100 * k + sum(map(ord, words)) % 97, O['rate']); y = sing(wav, segs, assign(rel, len(segs)), end - t00, seed + k, steady or k % 2 == 1); O.update(keep)
                 c.append((ear(y[1], words) if ear else 0, -k, y))
+                if k >= 7 and c and max(c, key=lambda z: z[:2])[0] >= 60: break
             memo[key] = max(c, key=lambda z: z[:2]); log and log(words, [z[0] for z in c])
         t0, y, f0 = memo[key][2]; t0 = t0 + t00; r = np.sqrt((y ** 2).mean()) + 1e-9; y = y * .08 / r
         a = int(round(t0 * SR)); b = max(0, -a); a = max(a, 0); y = y[b:][:n - a]; out[a:a + len(y)] += y
