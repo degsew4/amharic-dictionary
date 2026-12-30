@@ -6,6 +6,9 @@ import numpy as np
 SR, HOP = 16000, .005          # speech model rate, WORLD frame in seconds
 BLK = [0x1200 + 8 * i for i in range(43)]
 
+# cons/coda: longest consonants in seconds, share: their largest part of a note, glide: how softly notes join, vib: semitones, wob: how much of the speech melody stays
+O = dict(cons=.16, coda=.2, share=.38, glide=.022, vib=.3, wob=0., rate=.9)
+
 # ---------- melody ----------
 PC = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
 def lines_of(part):
@@ -114,10 +117,10 @@ def place(segs, groups, end, core=None):
     t = [g[0][0] for g in groups]
     for i in range(n):
         a0, a1 = on[i]; v0, v1, z = co[i]
-        prev = t[i] - (t[i - 1] if i else t[i] - .5); c = min(max(a1 - a0, 0), .16, prev * .38)
+        prev = t[i] - (t[i - 1] if i else t[i] - .5); c = min(max(a1 - a0, 0), O['cons'], prev * O['share'])
         nxt = t[i + 1] if i + 1 < n else end
-        nc = min(max(on[i + 1][1] - on[i + 1][0], 0), .16, (nxt - t[i]) * .38) if i + 1 < n else 0
-        stop = nxt - nc; coda = min(max(z - v1, 0), .2, (stop - t[i]) * .4)
+        nc = min(max(on[i + 1][1] - on[i + 1][0], 0), O['cons'], (nxt - t[i]) * O['share']) if i + 1 < n else 0
+        stop = nxt - nc; coda = min(max(z - v1, 0), O['coda'], (stop - t[i]) * O['share'])
         a, b = t[i], stop - coda; P += [(t[i] - c, a0), (a, v0)]
         if core is None: h0 = h1 = None
         else:                                  # only the steady heart of the vowel is held, its edges keep their speed
@@ -154,8 +157,10 @@ def sing(wav, segs, groups, end, seed=0, steady=True, natural=False):
     for j, (s, d, m) in enumerate(flat):
         k = T >= s - .03; pit[k] = m
         stop = flat[j + 1][0] if j + 1 < len(flat) else T[-1] + 1; h = (T >= s) & (T < stop)
-        if stop - s > .42: u = T[h] - s; vib[h] = np.clip((u - .22) / .3, 0, 1) * .3 * np.sin(2 * np.pi * (5.4 + rng.normal() * .15) * u)
-    pit = gaussian_filter1d(pit, .022 / HOP) + vib + gaussian_filter1d(rng.normal(size=N), 12) * .35
+        if stop - s > .42: u = T[h] - s; vib[h] = np.clip((u - .22) / .3, 0, 1) * O['vib'] * np.sin(2 * np.pi * (5.4 + rng.normal() * .15) * u)
+    pit = gaussian_filter1d(pit, O['glide'] / HOP) + vib + gaussian_filter1d(rng.normal(size=N), 12) * .35
+    if O['wob'] and voiced.any():
+        own = 12 * np.log2(np.interp(np.arange(len(f)), np.flatnonzero(voiced), f[voiced])); own = gaussian_filter1d(own - gaussian_filter1d(own, 60), 3); pit += O['wob'] * np.clip(own[lo], -3, 3)
     f0 = np.where(V, 440 * 2 ** ((pit - 69) / 12), 0)
     if natural: f0 = np.where(V, np.interp(src / HOP, np.flatnonzero(voiced), f[voiced]), 0)
     y = pw.synthesize(f0, S.copy(order='C'), A.copy(order='C'), SR, HOP * 1000)
