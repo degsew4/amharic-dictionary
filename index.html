@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>אולפן שירים באמהרית</title>
-<meta name="claude:search" content="Hebrew-language studio for writing Amharic songs. Upload a music file as a reference, describe a song in one sentence and Claude writes the lyrics, melody, voice and arrangement, or compose verse, chorus and bridge melodies in Ethiopian qenet scales on krar-like strings, turn humming into notes, add bass, strum and kebero, write lyrics with Claude, keep a library of songs, then copy the text for Suno or save MP3 and MIDI. Yellow and teal song maker, melody sequencer and prompt builder.">
+<meta name="claude:search" content="Hebrew-language studio for writing Amharic songs. Upload a music file as a reference, describe a song in one sentence and the built-in writer makes Amharic lyrics, melody, voice and arrangement without a network, or compose verse, chorus and bridge melodies in Ethiopian qenet scales on krar-like strings, turn humming into notes, add bass, strum and kebero, write lyrics with Claude, keep a library of songs, then copy the text for Suno or save MP3 and MIDI. Yellow and teal song maker, melody sequencer and prompt builder.">
 <link rel="stylesheet" href="fonts.css">
 <style>
 :root{color-scheme:light;--bg:#f8c630;--ink:#1f1408;--panel:#0d4f57;--pink:#fff6dc;--card:#fff6dc;--red:#d92b2b;--wood:#8a4b20;--line:#1f140855}
@@ -42,10 +42,11 @@ header{padding-bottom:6px}header .row{justify-content:space-between}
 </style>
 <section id="make"><div class="in"><h2><label for="topic">על מה השיר?</label></h2>
 <textarea id="topic" rows="3" placeholder="למשל: געגוע לאמא שנשארה בגונדר"></textarea>
-<div class="row"><select id="wst" aria-label="סגנון"></select><select id="wwho" aria-label="מי שר"></select></div>
-<div class="row"><button class="go ai" id="create">צור לי שיר</button><button class="ai" id="luck">הפתע אותי</button><button id="halt2" hidden>עצור</button></div>
-<p id="cmsg" role="status">Claude יכתוב מילים ולחן ויבחר סולם, קצב, קול, כלים וליווי. השיר הפתוח יוחלף, ואפשר לחזור אליו.</p>
-<button id="cback" hidden>חזור לשיר הקודם</button></div>
+<div class="row"><select id="wst" aria-label="סגנון"></select><select id="wwho" aria-label="מי שר"></select><select id="wth" aria-label="נושא"></select></div>
+<div class="row"><button class="go" id="create">צור לי שיר</button><button id="luck">הפתע אותי</button></div>
+<p id="cmsg" role="status">המערכת כותבת מילים ולחן ובוחרת סולם, קצב, קול וכלים. חינם, בלי מפתח ובלי אינטרנט. השיר הפתוח יוחלף, ואפשר לחזור אליו.</p>
+<button id="cback" hidden>חזור לשיר הקודם</button>
+<details id="aibox" style="margin-top:10px"><summary style="min-height:44px;padding-top:9px">יצירה עם Claude, לא חובה</summary><p class="small">Claude כותב מילים חדשות לגמרי לפי הנושא המדויק. זה דורש חיבור ומשתמש במכסה או במפתח שלך.</p><div class="row"><button class="ai" id="createai">צור עם Claude</button><button class="ai" id="reviseai">שנה עם Claude לפי ההערה</button><button id="halt2" hidden>עצור</button></div></details></div>
 <style>
 #ref ul{margin:8px 0;padding-inline-start:20px}#ref .ck{display:flex;gap:10px;align-items:center;min-height:44px}#ref .ck input{width:22px;height:22px;accent-color:var(--red);flex:none}
 #rfile{position:absolute;opacity:0;width:1px;height:1px}#rfile:focus-visible+label{outline:3px solid var(--red)}
@@ -58,8 +59,8 @@ header{padding-bottom:6px}header .row{justify-content:space-between}
 <div class="row" style="margin-top:8px"><button class="go" id="rapply">החל על השיר</button></div></div></div>
 <div id="res" hidden><h2 id="rt" lang="am"></h2><p id="rn"></p><p id="rs" class="small"></p>
 <div class="row"><button class="go" id="rplay">נגן את השיר</button><button id="rsend">העבר ל-Suno</button><button id="rsave">שמור בשירים שלי</button></div>
-<h3><label for="chg">מה לשנות?</label></h3><textarea id="chg" rows="2" placeholder="למשל: פזמון שמח יותר, קצב מהיר יותר, זמרת"></textarea>
-<div class="row" style="margin:8px 0 18px"><button class="go ai" id="revise">שנה את השיר</button></div>
+<h3>מה לשנות?</h3><div class="chips" id="quick"></div><label for="chg" class="small" style="display:block;margin-top:10px">או כתוב במילים</label><textarea id="chg" rows="2" placeholder="למשל: שמח יותר, מהיר יותר, זמרת"></textarea>
+<div class="row" style="margin:8px 0 18px"><button class="go" id="revise">שנה את השיר</button></div>
 <div id="sheet"></div></div>
 </section>
 
@@ -123,7 +124,7 @@ textarea{width:100%;border:0;border-radius:10px;padding:12px;background:#fff6dc;
 #ai{border:1px solid #ffffff44;border-radius:14px;padding:14px;margin-bottom:18px}
 </style>
 <section id="lyr"><h2>המילים וסדר השיר</h2>
-<div id="ai"><h3 style="margin-top:0">מילים חדשות לאותה מנגינה</h3><div class="row" style="margin-top:8px"><button class="go" id="write">כתוב מילים</button><button id="halt" hidden style="background:#ffffff22">עצור</button></div><p id="amsg" class="small" role="status">Claude כותב לפי הנושא שבמסך יצירה, ומשאיר את הלחן כמו שהוא. המילים שלמטה יוחלפו.</p><button id="back" hidden style="background:#ffffff22">החזר את המילים הקודמות</button></div>
+<div id="ai"><h3 style="margin-top:0">מילים חדשות לאותה מנגינה</h3><div class="row" style="margin-top:8px"><button class="go" id="write">כתוב מילים</button><button id="halt" hidden style="background:#ffffff22">עצור</button></div><p id="amsg" class="small" role="status">המערכת כותבת לפי הנושא שבמסך יצירה, ומשאירה את הלחן כמו שהוא. המילים שלמטה יוחלפו.</p><button id="back" hidden style="background:#ffffff22">החזר את המילים הקודמות</button></div>
 <p class="small">סדר החלקים כאן הוא גם סדר הנגינה בשיר השלם. המילים שמופיעות בהתחלה הן דוגמה.</p>
 <div id="parts"></div><button id="add">הוסף חלק</button></section>
 
@@ -157,7 +158,7 @@ textarea{width:100%;border:0;border-radius:10px;padding:12px;background:#fff6dc;
 <style>
 #qa{position:fixed;inset:0;z-index:20;background:#1f1408e6;display:grid;place-items:center;padding:16px;overflow:auto}#qa>div{background:#fff6dc;color:#1f1408;border-radius:16px;padding:18px;width:100%;max-width:520px}#qa button{background:#f8c630}#qa button.go{background:var(--red)}#qa ol{padding-inline-start:22px}
 </style>
-<div id="qa" hidden><div role="dialog" aria-modal="true" aria-labelledby="qah"><h2 id="qah">איך ליצור את השיר?</h2>
+<div id="qa" hidden><div role="dialog" aria-modal="true" aria-labelledby="qah"><h2 id="qah">יצירה עם Claude</h2><p>זו תוספת לא חובה. הכפתור "צור לי שיר" עובד חינם ובלי חיבור.</p>
 <h3>אוטומטי באפליקציה</h3><p>מחברים מפתח API של Claude פעם אחת, ומאז כל לחיצה יוצרת שיר לבד. השימוש במפתח בתשלום נפרד ממנוי Claude.</p><div class="row"><button class="go" id="qak">חבר מפתח</button><button id="qag">איפה משיגים מפתח?</button></div>
 <h3>אוטומטי בתוך Claude</h3><p>אותו אולפן, בלי מפתח ובלי העתקות. משתמש במכסת חשבון Claude שלך.</p><div class="row"><button id="qao">פתח את האולפן ב-Claude</button></div>
 <details style="margin-top:14px"><summary style="min-height:44px;font-weight:700">העתקה ידנית</summary><p>שלח את הבקשה ל-Claude, העתק את כל התשובה, חזור לכאן והדבק.</p><div class="row"><button id="qas">שלח ל-Claude</button><button id="qac">העתק את הבקשה</button><button id="qap">הדבק תשובה</button></div></details>
@@ -165,12 +166,12 @@ textarea{width:100%;border:0;border-radius:10px;padding:12px;background:#fff6dc;
 <script>{
 const $=i=>document.getElementById(i);let job=null,saving=null,n=0;
 const open=()=>{$('qa').hidden=false;$('qak').focus()};
-const link=()=>{$('qat').textContent=Native.hasKey()?'מחובר ל-Claude. שנה חיבור':'חבר ל-Claude ליצירה אוטומטית'};
-{const t=document.createElement('button');t.id='qav';t.textContent='דבר';$('luck').after(t);t.onclick=()=>Native.talk();const k=document.createElement('button');k.id='qat';k.style.marginTop='10px';$('cmsg').after(k);k.onclick=()=>Native.hasKey()?Native.setKey():open();link()}
-window.nativeKey=c=>{link();const m={bad:'זה לא נראה כמו מפתח של Claude. מפתח מתחיל ב-sk-ant.',fail:'שמירת המפתח נכשלה. נסה שוב.',off:'המפתח נמחק מהטלפון.',ok:'מחובר. מעכשיו השיר נוצר אוטומטית.'}[c];if(c=='ok'){$('qa').hidden=true;if(job)Native.ask(job.raw,job.id);else $('cmsg').textContent=m}else{$('qam').textContent=m;$('cmsg').textContent=job?$('cmsg').textContent:m}};
+const link=()=>{$('qat').textContent=Native.hasKey()?'מחובר ל-Claude. שנה חיבור':'חיבור ל-Claude'};
+{const t=document.createElement('button');t.id='qav';t.textContent='דבר';$('luck').after(t);t.onclick=()=>Native.talk();$('aibox').hidden=false;const k=document.createElement('button');k.id='qat';k.style.marginTop='10px';$('aibox').append(k);k.onclick=()=>Native.hasKey()?Native.setKey():open();link()}
+window.nativeKey=c=>{link();const m={bad:'זה לא נראה כמו מפתח של Claude. מפתח מתחיל ב-sk-ant.',fail:'שמירת המפתח נכשלה. נסה שוב.',off:'המפתח נמחק מהטלפון.',ok:'מחובר. אפשר ליצור עם Claude.'}[c];if(c=='ok'){$('qa').hidden=true;if(job)Native.ask(job.raw,job.id);else $('cmsg').textContent=m}else{$('qam').textContent=m;$('cmsg').textContent=job?$('cmsg').textContent:m}};
 window.nativeAnswer=(id,k,v)=>{if(!job||job.id!==id)return;if(k=='text')return job.o.onText&&job.o.onText({text:v,delta:''});if(k=='fail')return end('no',{code:v});const x=parse(v);x?end('ok',x):end('no',{code:'invalid_json'})};
 window.nativeUpdate=()=>{const busy=job||saving||/^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement?.tagName||'')||['song','play','rplay','rorig','rec'].some(i=>/עצור|טוען|סיים/.test($(i).textContent));if(busy||document.hidden)return setTimeout(nativeUpdate,4000);sessionStorage.setItem('upd','1');Native.applyUpdate()};
-window.nativeApk=()=>{if($('qau'))return;const u=document.createElement('button');u.id='qau';u.style.marginTop='10px';u.textContent='יש גרסת אפליקציה חדשה. הורד והתקן';u.onclick=()=>Native.getApk();$('qat').after(u)};
+window.nativeApk=()=>{if($('qau'))return;const u=document.createElement('button');u.id='qau';u.style.marginTop='10px';u.textContent='יש גרסת אפליקציה חדשה. הורד והתקן';u.onclick=()=>Native.getApk();$('cmsg').after(u)};
 addEventListener('load',()=>setTimeout(()=>{if(document.querySelectorAll('#grid .c').length&&$('qenet').children.length)Native.ready();const f=document.createElement('p');f.className='small';f.textContent='גרסה '+Native.version();$('make').append(f);if(sessionStorage.getItem('upd')){sessionStorage.removeItem('upd');$('cmsg').textContent='האפליקציה התעדכנה לגרסה החדשה.'}},300));
 window.nativeTalk=t=>{if(t===null)return $('cmsg').textContent='אין בטלפון שירות זיהוי דיבור. כתוב את הנושא.';$('topic').value=t;$('topic').dispatchEvent(new Event('input'));$('create').click()};
 const parse=t=>{t=t.trim();const f=t.match(/```(?:json)?\s*([\s\S]*?)```/);for(const x of [t,f&&f[1],t.slice(t.search(/[{[]/),Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'))+1)])try{const v=JSON.parse(x);if(v&&typeof v=='object')return v}catch(e){}return null};
@@ -206,18 +207,15 @@ const PART=[['Intro','פתיחה'],['Verse','בית'],['Pre-Chorus','לפני ה
 
 const SECS=[['V','בית'],['C','פזמון'],['B','גשר']],LEAD=[['krar','קראר'],['masenqo','מסנקו'],['washint','וושינט'],['voice','קול מזמזם'],...[8,9,10,12,13,17,18,4,20,21,19,5,22,23,6,26,7].map(i=>[INS[i][3],INS[i][1].split(',')[0]])],MIX=[['lead','מוביל'],['bass','בס'],['strum','פריטה'],['drum','תופים'],['band','שאר הכלים']];
 const LS='amharic-studio-1', LIB='amharic-studio-lib';
-const base={ref:null,vr:'',note:'',extra:'',made:0,v3:0,wst:'',wwho:'',name:'',id:'',q:1,tempo:66,meter:6,key:2,len:1,sec:0,bar:0,who:0,reg:0,tex:[0,5,6],style:0,ins:[0,1],mood:[0],lead:0,rh:3,orn:1,mix:[90,55,35,45,45],topic:'',exc:'English lyrics, autotune, EDM',range:'song',full:'0',secs:null,view:'make',parts:[['Verse','ትዝታሽ መጣ ዛሬ ማታ\nልቤን ሞላው በዝምታ',0,''],['Chorus','ናፍቆትሽ አይለቀኝም\nያለ አንቺ ሌሊቱ አይነጋም',1,'']]};
+const base={th:'',sec2:'',ad:'f',wth:'',ref:null,vr:'',note:'',extra:'',made:0,v3:0,wst:'',wwho:'',name:'',id:'',q:1,tempo:66,meter:6,key:2,len:1,sec:0,bar:0,who:0,reg:0,tex:[0,5,6],style:0,ins:[0,1],mood:[0],lead:0,rh:3,orn:1,mix:[90,55,35,45,45],topic:'',exc:'English lyrics, autotune, EDM',range:'song',full:'0',secs:null,view:'make',parts:[['Verse','ትዝታሽ መጣ ዛሬ ማታ\nልቤን ሞላው በዝምታ',0,''],['Chorus','ናፍቆትሽ አይለቀኝም\nያለ አንቺ ሌሊቱ አይነጋም',1,'']]};
 let S=base,hist=[],fut=[],ctx,src,raf,clip=null,prev=null;
 const cp=x=>JSON.parse(JSON.stringify(x)), R=n=>Math.floor(Math.random()*n), empty=()=>Array(8).fill(null);
 const mel=()=>S.secs[S.sec];
 
 function fix(b){let last=null;b.forEach((v,i)=>{if(v){if(last!=null&&last+b[last][1]>i)b[last][1]=i-last;last=i}});return b}
 function compose(k){
-  const n=S.meter,lo=[0,2,1][k],hi=[8,10,9][k],rh=n==6?[[2,1,2,1],[3,2,1],[1,1,1,3],[2,1,3]]:[[2,2,2,2],[3,1,2,2],[2,1,1,4],[1,1,2,4]];
-  let d=[4,7,5][k]+R(2);
-  const bar=end=>{const b=empty(),r=rh[R(rh.length)];let s=0;r.forEach((l,i)=>{d+=[-2,-1,-1,1,1,2,0][R(7)];d=Math.max(lo,Math.min(hi,d));if(end!=null&&i==r.length-1){d=end;l=n-s}b[s]=[d,l];s+=l});return b};
-  const a=bar(),b=bar([3,5,3][k]),c=bar([5,8,5][k]);d=hi-1;const e=bar(),f=bar([7,5,8][k]),g=bar(),z=bar([0,5,3][k]);
-  return cp([a,b,a,c,e,f,g.map((v,i)=>i<n/2?a[i]:v),z]).map(fix)}
+  return tune(k,(S.parts&&lineBeats(k))||[8,8,8,8]);
+}
 const push=()=>{hist.push(JSON.stringify(S.secs));if(hist.length>80)hist.shift();fut=[]};
 const midi=d=>48+S.key+Q[S.q][3][d%5]+12*Math.floor(d/5);
 const step=()=>60/S.tempo/(S.meter==6?3:2);
@@ -327,17 +325,17 @@ const lyrText=()=>S.parts.map(p=>`[${p[0]}]\n${p[1]}`.trim()).join('\n\n');
 function output(){$('style').value=styleText();const g=WHO[S.who][2];$('gender').textContent=g?`ב-Vocal Gender בחר ${g}.`:'השאר את Vocal Gender בלי בחירה.';counts();save()}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 const syl=t=>(t.match(/[\u1200-\u135a]/g)||[]).length;
-function counts(){S.parts.forEach((p,i)=>{const e=$('pc'+i);if(!e)return;const a=syl(p[1]);e.textContent=a?`בערך ${a} הברות, ${notesOf(p[2]||0).length} תווים במנגינה`:''})}
+function counts(){S.parts.forEach((p,i)=>{const e=$('pc'+i);if(!e)return;const a=p[1].trim()?p[1].trim().split('\n').reduce((n,l)=>n+beats(l),0):0;e.textContent=a?`בערך ${a} הברות, ${notesOf(p[2]||0).length} תווים במנגינה`:''})}
 function parts(){const w=$('parts');w.textContent='';S.parts.forEach((p,i)=>{const d=document.createElement('div');d.className='part';
-  d.innerHTML=`<div class="row"><select id="pt${i}" aria-label="סוג החלק">${PART.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select><select id="pm${i}" aria-label="מנגינה">${SECS.map((x,k)=>`<option value="${k}">מנגינת ה${x[1]}</option>`).join('')}</select></div><textarea id="px${i}" dir="ltr" lang="am" rows="4" placeholder="ግጥም እዚህ ጻፍ" aria-label="מילים באמהרית"></textarea><p class="small" id="pc${i}"></p><p class="he small"></p><div class="row"><button data-a="up" ${i?'':'disabled'}>העלה</button><button data-a="dup">שכפל</button><button data-a="fix" class="ai">שפר</button><button data-a="tr" class="ai">תרגם</button><button data-a="del">מחק</button></div>`;
+  d.innerHTML=`<div class="row"><select id="pt${i}" aria-label="סוג החלק">${PART.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select><select id="pm${i}" aria-label="מנגינה">${SECS.map((x,k)=>`<option value="${k}">מנגינת ה${x[1]}</option>`).join('')}</select></div><textarea id="px${i}" dir="ltr" lang="am" rows="4" placeholder="ግጥም እዚህ ጻፍ" aria-label="מילים באמהרית"></textarea><p class="small" id="pc${i}"></p><p class="he small"></p><div class="row"><button data-a="up" ${i?'':'disabled'}>העלה</button><button data-a="dup">שכפל</button><button data-a="swap">החלף</button>${p[3]||!p[1].trim()?'':'<button data-a="tr" class="ai">תרגם עם Claude</button>'}<button data-a="del">מחק</button></div>`;
   const [t,m]=d.querySelectorAll('select'),x=d.querySelector('textarea');t.value=p[0];m.value=p[2]||0;x.value=p[1];x.rows=Math.max(3,p[1].split('\n').length+1);d.querySelector('.he').textContent=p[3]||'';
   t.onchange=e=>{p[0]=e.target.value;save()};m.onchange=e=>{stop();p[2]=+e.target.value;counts();save()};x.oninput=e=>{p[1]=e.target.value;if(p[3]){p[3]='';d.querySelector('.he').textContent=''}counts();save()};
-  d.onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a=='fix'||a=='tr')return aiPart(p,a);stop();if(a=='del'){keep('החלק נמחק.');S.parts.splice(i,1)}if(a=='dup')S.parts.splice(i+1,0,[...p]);if(a=='up')[S.parts[i-1],S.parts[i]]=[S.parts[i],S.parts[i-1]];parts();save()};w.append(d)});counts();aiState()}
+  d.onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a=='tr')return aiPart(p,a);if(a=='swap')return swapPart(i);stop();if(a=='del'){keep('החלק נמחק.');S.parts.splice(i,1)}if(a=='dup')S.parts.splice(i+1,0,[...p]);if(a=='up')[S.parts[i-1],S.parts[i]]=[S.parts[i],S.parts[i-1]];parts();save()};w.append(d)});counts();aiState()}
 function keep(t){prev=cp(S.parts);$('back').hidden=false;if(t)$('amsg').textContent=t}
 
 /* lyrics with Claude */
 let sample=null,ctl=null,aiOff=true;
-function aiState(){$('write').disabled=aiOff||!!ctl;document.querySelectorAll('.ai').forEach(b=>b.disabled=aiOff||!!ctl)}
+function aiState(){document.querySelectorAll('.ai').forEach(b=>b.disabled=aiOff||!!ctl)}
 const ERR={bad_key:'המפתח לא התקבל. בדוק אותו בכפתור החיבור ל-Claude.',no_credit:'נגמר התקציב בחשבון ה-API. צריך להוסיף קרדיט ב-platform.claude.com.',offline:'אין חיבור לאינטרנט, או שהחיבור נקטע. נסה שוב.',not_granted:'לא ניתן אישור להשתמש ב-Claude בדף הזה.',rate_limited:'הגעת למגבלת השימוש. נסה שוב מאוחר יותר.',refused:'Claude לא כתב על הנושא הזה. נסה לנסח אחרת.',session_expired:'צריך להתחבר מחדש ל-Claude.'};
 async function ask(prompt,ok,mk){if(!sample||ctl)return;const M=$(mk?'cmsg':'amsg'),H=$(mk?'halt2':'halt');ctl=new AbortController();H.hidden=false;aiState();M.textContent='Claude חושב על השיר. זה יכול לקחת כמה דקות, השאר את האפליקציה פתוחה…';(mk?M:$('ai')).scrollIntoView({block:'nearest'});
   try{const r=await sample.json(prompt,{modelTier:'complex',cache:false,signal:ctl.signal,onText:({text})=>{M.textContent=/"melodies"/.test(text)?'מלחין את המנגינות…':/"parts"/.test(text)?'כותב את המילים…':'בוחר סולם, קול וכלים…'}});ctl=null;if(ok(r)===false)throw{code:'invalid_json'}}catch(e){M.textContent=e.code=='cancelled'?'הכתיבה נעצרה.':ERR[e.code]||'הכתיבה לא הצליחה. נסה שוב.'}finally{ctl=null;H.hidden=true;aiState()}}
@@ -389,7 +387,7 @@ function apply(r,rev){if(!r||!Array.isArray(r.parts))return false;const ps=r.par
   stop();before=JSON.stringify(S);$('cback').hidden=false;const N=S,oldS=cp(S.secs);
   N.style=num(r.style,0,G.length-1,N.style);N.q=num(r.scale,0,Q.length-1,N.q);N.tempo=num(r.tempo,50,160,N.tempo);N.meter=r.meter=='4/4'?8:r.meter=='6/8'?6:N.meter;N.key=num(r.key,0,11,N.key);N.who=num(r.who,0,WHO.length-1,N.who);N.reg=num(r.register,0,2,N.reg);
   N.tex=many(r.texture,TEX.length,N.tex);N.ins=many(r.instruments,INS.length,N.ins);N.mood=many(r.mood,MOOD.length,N.mood);N.rh=num(r.rhythm,0,RH.length-1,N.rh);fitR();N.orn=num(r.ornament,0,ORN.length-1,N.orn);N.lead=num(r.lead,0,LEAD.length-1,N.lead);if(Array.isArray(r.mix)&&r.mix.length==5)N.mix=r.mix.map((x,i)=>num(x,i?0:50,100,N.mix[i]));
-  N.extra=String(r.extra||'').replace(/\s+/g,' ').slice(0,200);if(r.exclude)N.exc=String(r.exclude).slice(0,200);N.name=String(r.title||'').slice(0,60);N.note=String(r.note||'').slice(0,500);N.id='';N.made=1;N.sec=0;N.bar=0;
+  N.extra=String(r.extra||'').replace(/\s+/g,' ').slice(0,200);if(r.exclude)N.exc=String(r.exclude).slice(0,200);N.name=String(r.title||'').slice(0,60);N.note=String(r.note||'').slice(0,500);N.id='';N.th='';N.made=1;N.sec=0;N.bar=0;
   const M=r.melodies||{};let own=0;if(!rev&&N.ref&&(N.ref.k[0]||N.ref.k[3])&&N.ref.meter!=N.meter)N.meter=N.ref.meter;N.secs=['V','C','B'].map((k,i)=>{const m=readMel(M[k],N.meter);if(!m)own++;return m||compose(i)});
   N.parts=ps.map(p=>{const t=PART.some(x=>x[0]===p.type)?p.type:'Verse',k='VCB'.indexOf(String(p.melody));return[t,String(p.am||''),k>=0?k:t=='Chorus'?1:t=='Bridge'?2:0,String(p.he||'')]});if(!rev){keepRef(N,oldS);if(N.ref&&N.ref.k[3])own=0}
   hist=[];fut=[];all();$('cmsg').textContent=own?'השיר מוכן. חלק מהלחן לא הגיע תקין, אז האולפן השלים אותו.':'השיר מוכן. לחץ על נגן את השיר.';$('res').scrollIntoView({block:'start'})}
@@ -463,6 +461,134 @@ function refRules(){const x=S.ref;if(!x)return'';const o=[];if(x.k[0]||x.k[3])o.
   return `\nThe user analysed a reference recording. Use exactly these settings: ${o.join('; ')}. ${x.k[3]?`The user's own melody is fixed and will be kept: still return melodies, but write words that fit it. Notes per 2-bar line: verse ${target(0)}; chorus ${target(1)}; bridge ${target(2)}.`:'The melody must be original, only similar in character.'}\n`}
 function keepRef(N,old){const x=N.ref;if(!x)return;if(x.k[0]||x.k[3]){N.tempo=x.tempo;N.meter=x.meter;fitR()}if(x.k[1]||x.k[3]){N.key=x.key;N.q=x.q}if(x.k[2]){N.who=x.who;N.reg=x.reg;N.tex=[...x.tex]}if(x.k[3])N.secs=old}
 
+/* ---- built-in songwriter: no network, no account. Couplets rhyme and stand alone; {f|m} is the person addressed ---- */
+const BANK={
+love:{he:'אהבה',t:['የልቤ አበባ','ፍቅሬ'],st:[1,0,3,2],v:[
+'ዓይን{ሽን|ህን} ሳየው ቀኔ ይበራል/ልቤም በደስታ ይዘምራል=כשאני רואה את עינייך היום שלי מאיר/וליבי שר משמחה',
+'እንደ ጠዋት ፀሐይ ሞቀኝ ፍቅር{ሽ|ህ}/ከሩቅ ይጠራኛል ጣፋጭ ድምፅ{ሽ|ህ}=כמו שמש של בוקר חיממה אותי אהבתך/מרחוק קורא לי קולך המתוק',
+'እጅ{ሽን|ህን} ስይዘው ፍርሃቴ ጠፋ/በልቤ ውስጥ በቀለ ተስፋ=כשאחזתי בידך נעלם הפחד שלי/בתוך ליבי צמחה תקווה',
+'ቡናው ሲፈላ ቤቱ ያውዳል/{ካንቺ|ካንተ} ጋር ሁሉም ያምራል=כשהקפה רותח הבית מתמלא ניחוח/איתך הכול יפה',
+'{አንቺ ስትስቂ|አንተ ስትስቅ} ሰማይ ይጠራል/ጭጋጉ ተገፎ ቀኑ ይበራል={כשאת צוחקת|כשאתה צוחק} השמיים מתבהרים/הערפל מוסר והיום מאיר',
+'በዓለም ላይ {አንቺን|አንተን} የሚመስል የለም/{ያላንቺ|ያላንተ} ሕይወት ጣዕም የለውም=אין בעולם {מי שדומה לך|מי שדומה לך}/בלעדייך לחיים אין טעם',
+'ስም{ሽን|ህን} ስጠራ ከንፈሬ ይሞቃል/ፍቅር{ሽ|ህ} በደሜ ውስጥ ይፈሳል=כשאני אומר את שמך שפתיי מתחממות/אהבתך זורמת בדמי',
+'ከብዙ ሰው መሃል {አንቺን|አንተን} መረጥኩ/ልቤን ሰጥቼ በፍቅር ኖርኩ=מבין אנשים רבים בחרתי בך/נתתי את ליבי וחייתי באהבה',
+'እርምጃ{ሽን|ህን} ስሰማ በሩን ከፈትኩት/ፈገግታ{ሽን|ህን} ሳይ ሁሉን ረሳሁት=כששמעתי את צעדייך פתחתי את הדלת/כשראיתי את חיוכך שכחתי הכול'],c:[
+'{አንቺ|አንተ} ነ{ሽ|ህ} ፍቅሬ {አንቺ|አንተ} ነ{ሽ|ህ} ሕይወቴ/{አንቺ|አንተ} ነ{ሽ|ህ} ብርሃን በጨለማ ቤቴ={את|אתה} אהבתי, {את|אתה} חיי/{את|אתה} האור בביתי החשוך',
+'{ነይ ነይ|ና ና} ፍቅሬ {ቅረቢኝ|ቅረበኝ}/ጠበቅ አድርገ{ሽ|ህ} {እቀፊኝ|እቀፈኝ}={בואי בואי|בוא בוא} אהבתי, {התקרבי|התקרב} אליי/{חבקי|חבק} אותי חזק',
+'ፍቅሬ ፍቅሬ የልቤ አበባ/ናፍቆት{ሽ|ህ} በውስጤ ገባ=אהבתי, אהבתי, פרח ליבי/הגעגוע אלייך נכנס לתוכי',
+'ፍቅራችን ይኑር ለዘላለም/እንደኛ የሚዋደድ የለም=שאהבתנו תחיה לעולם/אין מי שאוהבים זה את זה כמונו',
+'ፍቅሬ ፍቅሬ እንቅልፌ ጠፋ/ናፍቆት በደሜ ውስጥ ተስፋፋ=אהבתי, אהבתי, שנתי אבדה/הגעגוע התפשט בדמי']},
+longing:{he:'געגוע',t:['ትዝታ','እጠብቃለሁ'],st:[0,11,2,0],v:[
+'ሌሊቱ ረዘመ እንቅልፍ አጣሁ/ስም{ሽን|ህን} እየጠራሁ ብቻዬን ቀረሁ=הלילה התארך, איבדתי את השינה/קראתי בשמך ונשארתי לבד',
+'ጨረቃ ወጣች እኔም አየኋት/{ያንቺን|ያንተን} ወሬ ቀስ ብዬ ነገርኳት=הירח עלה ואני ראיתי אותו/בשקט סיפרתי לו עלייך',
+'ቆሜ እጠብቃለሁ በደጃፌ/ስም{ሽ|ህ} አይጠፋም ከአፌ=אני עומד ומחכה בפתח ביתי/שמך לא מש מפי',
+'ዝናቡ ሲዘንብ መስኮቴን መታ/ትዝ {አልሽኝ|አልከኝ} በዚያች ማታ=כשירד הגשם הוא היכה בחלוני/נזכרתי בך באותו ערב',
+'ፎቶ{ሽን|ህን} ይዤ አነጋገርኩት/እንባዬን በእጄ ጠረግኩት=החזקתי את תמונתך ודיברתי אליה/את דמעתי מחיתי בידי',
+'ደብዳቤ ጻፍኩ ለነፋስ ሰጠሁ/መልስ{ሽን|ህን} ስጠብቅ ሳልተኛ ቀረሁ=כתבתי מכתב ונתתי אותו לרוח/חיכיתי לתשובתך ונשארתי ער',
+'ትዝታ{ሽ|ህ} መጣ በጠዋት ጀምበር/ልቤን ወሰደው አሻግሮ ድንበር=זכרונך בא עם שמש הבוקר/ולקח את ליבי אל מעבר לגבול'],c:[
+'{ናፈቅሽኝ ናፈቅሽኝ|ናፈቅከኝ ናፈቅከኝ} ፍቅሬ/{ነይልኝ|ናልኝ} ዛሬ ወደ ሰፈሬ=התגעגעתי אלייך, התגעגעתי, אהבתי/{בואי|בוא} אליי היום, אל השכונה שלי',
+'ትዝታ{ሽ|ህ} ከቶ አይለቀኝም/{ያላንቺ|ያላንተ} ሌሊቱ አይነጋልኝም=זכרונך אף פעם לא עוזב אותי/בלעדייך הלילה שלי לא הופך לבוקר',
+'እስክ{ትመጪ|ትመጣ} እጠብቃለሁ/መብራቴን ሳላጠፋ አድራለሁ=עד {שתבואי|שתבוא} אחכה/כל הלילה לא אכבה את האור',
+'ፍቅሬ ፍቅሬ እንቅልፌ ጠፋ/ናፍቆት በደሜ ውስጥ ተስፋፋ=אהבתי, אהבתי, שנתי אבדה/הגעגוע התפשט בדמי']},
+mother:{he:'אמא',t:['እማዬ','እናቴ'],st:[0,11,8,3],g:'f',v:[
+'እማዬ እጅሽ ዳቦ ይሸታል/ድምፅሽ በልቤ ዛሬም ይሰማል=אמא, ידייך מריחות מלחם/קולך נשמע בליבי גם היום',
+'በጀርባሽ አዝለሽ አሳደግሽኝ/ከክፉ ቀንም አሳለፍሽኝ=גידלת אותי נישא על גבך/והעברת אותי גם ימים רעים',
+'ሳትበዪ ቀርተሽ አበላሽኝ/ሳትተኚ አድረሽ አስተኛሽኝ=לא אכלת כדי להאכיל אותי/לא ישנת כדי להרדים אותי',
+'ቡና ስታፈዪ ነጭ ለብሰሽ/ቤቱ ይሞላል በፈገግታሽ=כשאת מכינה קפה בבגד לבן/הבית מתמלא בחיוכך',
+'ፀጉርሽ ቢሸብት አንቺ ውብ ነሽ/ለእኔ ዘውድ ነው ሽበትሽ=גם אם שערך הלבין את יפה/בעיניי שערך הלבן הוא כתר',
+'ምርቃትሽ ስንቅ ሆነኝ/በሄድኩበት ሁሉ ጠበቀኝ=ברכתך הייתה לי צידה לדרך/ושמרה עליי בכל מקום שהלכתי'],c:[
+'እማዬ እማዬ የኔ ዓለም/እንዳንቺ ያለ ማንም የለም=אמא, אמא, עולמי/אין אף אחת כמוך',
+'እናቴ ኑሪልኝ ዕድሜ ይስጥሽ/እኔ ልሁንልሽ ምርኩዝሽ=אמי, חיי לי, שתזכי לאריכות ימים/אני אהיה לך מקל להישען עליו']},
+home:{he:'מולדת',t:['አገሬ','የአገሬ ትዝታ'],st:[9,11,0,10],g:'f',v:[
+'ከተራራው ላይ ጭጋግ ሲወርድ/ልቤ ይሄዳል በዚያ መንገድ=כשהערפל יורד מן ההר/ליבי הולך בדרך ההיא',
+'የገብስ ማሳው ወርቅ ሲመስል/ልጅነቴ ይታየኛል በምስል=כששדה השעורה נראה כמו זהב/ילדותי נראית לי כמו בתמונה',
+'የእረኛው ዋሽንት ከሩቅ ይሰማል/የአገሬ ትዝታ ልቤን ይሞላል=חליל הרועה נשמע מרחוק/זיכרון ארצי ממלא את ליבי',
+'ከወንዙ ዳር ውኃ ስንቀዳ/ሳቃችን ይሰማ ነበር በሜዳ=כששאבנו מים על שפת הנהר/הצחוק שלנו נשמע בשדה',
+'አያቴ ተረት ስትነግረን ማታ/እሳቱ ዳር ነበር የኛ ቦታ=כשסבתא סיפרה לנו סיפור בערב/המקום שלנו היה ליד האש',
+'ሩቅ ብሆንም ሥሬ እዚያ ነው/የአባቶቼ ቤት የማልረሳው=גם אם אני רחוק שורשיי שם/בית אבותיי שלא אשכח'],c:[
+'አገሬ አገሬ የኔ እናት/ፍቅርሽ በልቤ ነው እንደ እሳት=ארצי, ארצי, אמי/אהבתך בליבי כמו אש',
+'ልመለስ ልመለስ ወደ ቀዬው/ናፍቆቴን በዓይኔ ልየው=אשוב, אשוב אל הכפר/ואראה את געגועיי במו עיניי']},
+joy:{he:'שמחה וריקוד',t:['እስክስታ','ደስታ'],st:[1,9,12,14],v:[
+'ከበሮው ሲመታ ልብ ይነቃል/ትከሻም እንደ ክንፍ ይርገበገባል=כשהתוף מכה הלב מתעורר/והכתף מרפרפת כמו כנף',
+'ጎረቤት ሁሉ ተጠራርቶ መጣ/ሐዘን ከቤታችን ዛሬ ወጣ=כל השכנים קראו זה לזה ובאו/העצב יצא היום מביתנו',
+'እጅ ለእጅ ሆነን ክብ እንሥራ/የሳቃችን ድምፅ ይሁን የጋራ=יד ביד נעשה מעגל/שקול הצחוק יהיה של כולנו',
+'ክራሩ ጮኸ መሰንቆው መለሰ/ደስታ እንደ ወንዝ በቤቱ ፈሰሰ=הקראר קרא והמסנקו ענה/השמחה זרמה בבית כמו נהר',
+'ሌሊቱ አጭር ነው እንጨፍር/ጭንቀትን ጥለን እንብረር=הלילה קצר, בואו נרקוד/נשליך את הדאגה ונעוף',
+'ልጅ ሽማግሌው አንድ ላይ ቆሟል/በጭብጨባው አዳራሹ ሞልቷል=ילדים וזקנים עומדים יחד/האולם מלא במחיאות כפיים'],c:[
+'እስክስ በሉ እስክስ በሉ/ደስታ ነው ዛሬ ለሁሉ=רקדו אסקיסטה, רקדו אסקיסטה/היום שמחה לכולם',
+'ተነሱ እንጨፍር ተነሱ/ሐዘኑን ሁሉ እርሱ=קומו, נרקוד, קומו/שכחו את כל העצב']},
+wedding:{he:'חתונה',t:['እልል በሉ','ሙሽሮቹ'],st:[4,1,9],v:[
+'ሙሽራዋ መጣች በነጭ ቀሚስ/ደስታ ይዘንባል እሷ ስትደርስ=הכלה באה בשמלה לבנה/שמחה ניתכת כמו גשם כשהיא מגיעה',
+'ሙሽራው ቆሟል ልቡ ይመታል/የሕይወቱን ብርሃን ዛሬ ያገኛል=החתן עומד וליבו פועם/היום ימצא את אור חייו',
+'እናቶች እልል ብለው ዘመሩ/ሽማግሌዎች መርቀው አከበሩ=האימהות שרו בקריאות שמחה/הזקנים בירכו וכיבדו',
+'ሁለት ልብ ዛሬ አንድ ሆነ/ፍቅርም በቃል ኪዳን ታመነ=שני לבבות היו היום לאחד/והאהבה נחתמה בברית',
+'ጎጇቸው ይሙላ በልጆች ሳቅ/ፍቅራቸው ይኑር ሳይርቅ=שביתם יתמלא בצחוק ילדים/שאהבתם תחיה ולא תתרחק'],c:[
+'እልል በሉ እልል በሉ/ሙሽሮቹን አክብሩ ሁሉ=הריעו, הריעו/כבדו כולם את החתן והכלה',
+'ይባረክ ይባረክ ቤታችሁ/በፍቅር ይለፍ ዘመናችሁ=יבורך, יבורך ביתכם/שימיכם יעברו באהבה']},
+pain:{he:'פרידה וכאב',t:['ባዶ ቤት','ለምን'],st:[0,2,16,11],v:[
+'ቃል{ሽን|ህን} አምኜ ልቤን ሰጠሁ/{ጥለሽኝ ስትሄጂ|ጥለኸኝ ስትሄድ} ባዶ ቀረሁ=האמנתי למילתך ונתתי את ליבי/{כשעזבת|כשעזבת} אותי נשארתי ריק',
+'ቤታችን ያለ ሳቅ ጨለመ/ልቤም በዝምታ ታመመ=ביתנו החשיך בלי צחוק/וליבי חלה בדממה',
+'ሁለት ስኒ ነበር በገበታ/አንዱ ቀረ ብቻውን በዝምታ=שני ספלים היו על השולחן/אחד נשאר לבדו בדממה',
+'እንባዬ ደርቆ ዓይኔ ቀላ/ልቤ በናፍቆት እየተበላ=דמעתי יבשה ועיניי האדימו/וליבי נאכל מגעגוע',
+'ቁስሌ ቢያመኝም ይድናል/ከጨለማ በኋላ ይነጋል=גם אם הפצע כואב הוא יחלים/אחרי החושך יעלה הבוקר'],c:[
+'ለምን {ተውሽኝ|ተውከኝ} ለምን {ራቅሽ|ራቅህ}/ልቤን ይዘ{ሽ|ህ} የት {ገባሽ|ገባህ}=למה עזבת אותי, למה התרחקת/לאן נעלמת עם ליבי',
+'ይብቃኝ እንባ ይብቃኝ ሐዘን/እኔም ደግሞ አያለሁ ብርሃን=די לי בדמעות, די לי בצער/גם אני עוד אראה אור']},
+hope:{he:'תקווה וכוח',t:['አለ ተስፋ','እንደገና'],st:[3,5,9,2],v:[
+'ብወድቅም እነሳለሁ እንደገና/መንገዴ ረጅም ቢሆንም ቀና=גם אם אפול אקום שוב/דרכי ארוכה אבל ישרה',
+'ጨለማው ቢረዝም ጎህ ይቀዳል/የተዘጋ በር ይከፈታል=גם אם החושך ארוך השחר יעלה/דלת סגורה תיפתח',
+'ዘር መሬት ገብቶ ይበቅላል/ትዕግሥት ያለው ፍሬ ያገኛል=זרע נכנס לאדמה וצומח/מי שיש לו סבלנות ימצא פרי',
+'ዝናቡ አልፎ ቀስተ ደመና/ሰማዩን አስጌጠው እንደገና=הגשם עבר וקשת בענן/קישטה שוב את השמיים',
+'ማዕበል ቢመጣ አልፈራም/ተስፋዬን ለማንም አልሰጥም=גם אם תבוא סערה לא אפחד/את תקוותי לא אתן לאיש',
+'እጅ ለእጅ ከያዝን እንሻገራለን/የማይቻለውን እንችላለን=אם נחזיק ידיים נחצה הכול/נוכל גם לבלתי אפשרי'],c:[
+'እንነሳ እንነሳ ነግቷል/አዲሱ ቀን በሩን መቷል=נקום, נקום, עלה הבוקר/היום החדש דפק בדלת',
+'አለ ተስፋ አለ ተስፋ/ልባችን ከቶ አይከፋ=יש תקווה, יש תקווה/שליבנו לעולם לא ייעצב']},
+faith:{he:'אמונה ותודה',t:['ተመስገን','ጸሎቴ'],st:[7,17,7],v:[
+'በጨለማ መንገድ መራኸኝ/ስወድቅ እጅህን ዘርግተህ አነሳኸኝ=בדרך חשוכה הובלת אותי/כשנפלתי הושטת יד והרמת אותי',
+'ለቀኑ እንጀራ ለሌሊቱ ዕረፍት/አመሰግናለሁ ለሰጠኸኝ ሕይወት=על הלחם ביום ועל המנוחה בלילה/אני מודה לך על החיים שנתת לי',
+'ተራራው ቢናወጥ ባሕሩ ቢጮህ/አልፈራም አምላኬ ከእኔ ጋር ነህ=גם אם ירעד ההר וישאג הים/לא אפחד, אלוהיי, אתה איתי',
+'ጸሎቴ እንደ ዕጣን ይውጣ ወደ ላይ/ምሕረትህ ይውረድልን ከሰማይ=תעלה תפילתי כקטורת/ירדו עלינו רחמיך מן השמיים'],c:[
+'ተመስገን አምላኬ ተመስገን/በፍቅርህ ጥላ ሥር አኑረን=תודה לך אלוהיי, תודה/תן לנו לחיות בצל אהבתך',
+'ሰላምህን ስጠን ፍቅርህን ስጠን/በብርሃንህ ሁሌም ምራን=תן לנו את שלומך, תן לנו את אהבתך/הנחה אותנו תמיד באורך']},
+child:{he:'ילדים ושיר ערש',t:['እሹሩሩ','የኔ ኮከብ'],st:[8,8,0],v:[
+'እሹሩሩ ልጄ እሹሩሩ/ከዋክብት {ላንቺ|ላንተ} ያበራሉ=נומה נומה, {ילדתי|ילדי}, נומה/הכוכבים מאירים בשבילך',
+'ጨረቃ በመስኮት {ታይሻለች|ታይሃለች}/ቀስ ብላ ዘፈን {ትዘፍንልሻለች|ትዘፍንልሃለች}=הירח מביט בך מהחלון/ושר לך שיר בשקט',
+'ትንንሽ እጆች{ሽ|ህ} ልቤን ያዙት/ድካሜን ሁሉ አስረሱት=ידייך הקטנות אחזו בליבי/והשכיחו את כל עייפותי',
+'{ስታድጊ|ስታድግ} ዓለምን {ታያለሽ|ታያለህ}/ሕልም{ሽ|ህ} ላይም {ትደርሻለሽ|ትደርሳለህ}={כשתגדלי תראי|כשתגדל תראה} את העולם/וגם {תגיעי|תגיע} אל חלומך'],c:[
+'{ተኚልኝ|ተኛልኝ} ልጄ {ተኚልኝ|ተኛልኝ}/በሰላም {እደጊልኝ|እደግልኝ}={ישני|ישן} לי, {ילדתי, ישני|ילדי, ישן} לי/{גדלי|גדל} לי בשלום',
+'የኔ ኮከብ የኔ ወለላ/{እደጊ|እደግ} በፍቅራችን ጥላ=כוכב שלי, דבש שלי/{גדלי|גדל} בצל אהבתנו']}};
+const BR=['ክራሩ ይናገር ቃል ሲያጥረኝ/ዜማው የውስጤን ይንገርልኝ=שהקראר ידבר כשחסרות לי מילים/שהמנגינה תספר מה בתוכי','ዛሬ የዘራነው ነገ ይበቅላል/መልካም ነገር ሁሉ ጊዜ ይፈልጋል=מה שזרענו היום יצמח מחר/כל דבר טוב צריך זמן','ወንዙ ይፈሳል ዳሩ ይቀራል/እውነተኛ ፍቅር ለዘላለም ይኖራል=הנהר זורם והגדה נשארת/אהבה אמיתית חיה לעולם','ዘመን ቢያልፍም ቃሌ አይለወጥም/እውነተኛ ፍቅር አይሸጥም=גם אם יעבור זמן מילתי לא תשתנה/אהבה אמיתית לא נמכרת'];
+const TK=Object.keys(BANK),WORDS={mother:[3,/אמא|אימא|אמי(?![א-ת])|אימי|סבתא|הורים|እናት|እማ|mother|mom/],wedding:[4,/חתונ|חתן|כלה(?![א-ת])|מתחתנ|ሰርግ|ሙሽ|wedding/],child:[3,/ילד|תינוק|ערש|נכד|הבן שלי|הבת שלי|לבני|לבתי|ልጅ|baby|child/],faith:[3,/אלוהים|אלוקים|תפיל|אמונה|אלוהי|תודה לא|ברכה|አምላክ|እግዚአብሔር|god|pray/],home:[3,/אתיופ|גונדר|גוג|וולו|אדיס|מולדת|כפר|הארץ|ארצי|ציון|ירושלים|አገር|ኢትዮጵያ|home|ethiopia/],pain:[3,/פריד|נפרד|עזב|בגיד|בגד|שבור|נשבר|כאב|כואב|בדיד|איבדתי|መለያ|heartbreak/],longing:[2,/געגוע|געגע|מחכה|בלי שינה|לא ישן|רחוק|זיכרון|זכרונ|זיכרונ|ናፍቆ|ትዝታ|miss/],joy:[2,/שמח|ריקוד|לרקוד|רוקד|מסיבה|חגיג|הולדת|אסקיסטה|እስክስ|ደስታ|dance|happy/],hope:[2,/תקוו|תקוה|כוח|חזק|נצח|ניצח|להצליח|הצלח|חלום|חלומ|עתיד|חבר|להתגבר|ተስፋ|hope/],love:[2,/אהב|אוהב|אהוב|מאוהב|חשק|נשיק|זוגי|ፍቅር|love/]};
+function themes(t){const o=[];for(const k in WORDS){const [w,x]=WORDS[k],m=t.match(new RegExp(x.source,'gi'));if(m)o.push([w+Math.min(2,m.length-1)*.6,k])}return o.sort((a,b)=>b[0]-a[0]).map(x=>x[1])}
+const sixth=c=>(c.charCodeAt(0)&7)==5,beats=l=>l.trim().split(/\s+/).reduce((n,w)=>{let drop=false,c=0;[...w].forEach((ch,i)=>{if(!/[\u1200-\u135a]/.test(ch))return;if(i&&sixth(ch)&&!drop)drop=true;else{c++;drop=false}});return n+c},0);
+/* a melody of four two-bar lines, one note per syllable, with a hook that returns */
+function tune(k,cnt){const L=S.meter,PL=[[[2,4,2],[2,5,1],[3,5,3],[3,4,0]],[[5,8,7],[7,9,5],[5,8,7],[8,9,5]],[[6,8,5],[5,7,3],[7,10,6],[6,7,3]]][k],o=[],rhy={},wob=R(3)-1,peak=.35+Math.random()*.3;
+  const cut=(n,end)=>{n=Math.max(1,Math.min(end?L-1:L,n));const a=Array(n).fill(1);let x=L-n;if(end){const t=Math.min(x,L==6?2:3);a[n-1]+=t;x-=t}const pos=[...a.keys()].filter(i=>!end||i<n-1).sort(()=>Math.random()-.5);for(let i=0;x>0;i++){a[pos.length?pos[i%pos.length]:0]++;x--}return a};
+  let first=null;PL.forEach(([s,p,e],li)=>{const n=Math.max(3,Math.min(2*L-1,cnt[li]||8)),na=Math.min(L,Math.ceil(n/2)),ky=n+'',ra=rhy[ky]||(rhy[ky]=[cut(na),cut(n-na,true)]),N=ra[0].length+ra[1].length,top=Math.max(1,Math.round(N*peak));let d=[];
+    for(let i=0;i<N;i++){const q=i<=top?s+(p+wob-s)*(i/top):p+wob+(e-p-wob)*((i-top)/(N-1-top||1));d.push(Math.round(q+(i&&i<N-1?(Math.random()-.5)*1.7:0)))}
+    if(li==2&&k==1&&first)for(let i=0;i<Math.min(ra[0].length,first.length);i++)d[i]=first[i];if(li==2&&k==0&&first)for(let i=0;i<Math.min(ra[0].length,first.length);i++)d[i]=first[i]+1;
+    for(let i=1;i<N;i++){if(i>1&&d[i]==d[i-1]&&d[i]==d[i-2])d[i]+=R(2)?1:-1;d[i]=Math.max(d[i-1]-3,Math.min(d[i-1]+3,d[i]))}d=d.map(x=>Math.max(0,Math.min(10,x)));d[N-1]=e;if(!li)first=d.slice(0,ra[0].length);
+    let i=0;ra.forEach(b=>{const v=empty();let t=0;b.forEach(l=>{v[t]=[d[i++],l];t+=l});o.push(v)})});return o}
+const lineBeats=(k)=>{const p=S.parts.find(p=>(p[2]||0)==k&&p[1].trim().split('\n').length==4&&p[0]!='Outro');return p?p[1].trim().split('\n').map(beats):null};
+const pickG=(t,g)=>t.replace(/\{([^|{}]*)\|([^{}]*)\}/g,(m,a,b)=>g=='f'?a:b);
+let used=[];try{used=JSON.parse(localStorage.getItem('amharic-studio-used'))||[]}catch(e){}
+function draw1(pool,skip,neutral){let a=pool.filter(x=>!skip.includes(x));if(neutral){const z=a.filter(x=>!x.split('=')[0].includes('{'));if(z.length)a=z}if(!a.length)a=pool;const fresh=a.filter(x=>!used.includes(x)),b=fresh.length?fresh:a,x=b[R(b.length)];skip.push(x);used.push(x);if(used.length>45)used.shift();return x}
+const join=(a,g)=>{const x=a.map(c=>pickG(c,g).split('='));return[x.map(y=>y[0].replace('/','\n')).join('\n'),x.map(y=>y[1].replace('/','\n')).join('\n')]};
+function words(th,sec,g,duet){const B=BANK[th],X=sec&&BANK[sec],sk=[],B2=duet?'m':g,mk=(ty,a,m,gg)=>{const [am,he]=join(a,gg);return[ty,am,m,he]};
+  const v1=[draw1(B.v,sk),draw1(X?X.v:B.v,sk)],v2=[draw1(B.v,sk),draw1(B.v,sk)],c1=draw1(B.c,sk,duet),c2=draw1(B.c,sk,duet),br=[draw1(X?X.v:B.v,sk,duet),draw1(['joy','wedding','faith','child','hope','pain'].includes(th)?BR.slice(0,2):BR,sk)];
+  const C=()=>mk('Chorus',[c1,c2],1,g),end=join([c1],g);return[['Intro','',0,''],mk('Verse',v1,0,g),C(),mk('Verse',v2,0,B2),C(),mk('Bridge',br,2,g),C(),['Outro',end[0].split('\n')[0],1,end[1].split('\n')[0]]]}
+function person(t,th,who){if(BANK[th].g)return BANK[th].g;if(th=='child')return/ילדה|בת(?![א-ת])|בתי|נכדה/.test(t)?'f':'m';if(who==2)return'f';if(/אחת|אהובתי|אותה|אליה|שלה|(^|\s)היא|אישה|אשתי|בחורה|מיוחדת|יפה שלי/.test(t))return'f';if(/אהובי|בעלי|אותו|אליו|שלו(?![א-ת])|(^|\s)הוא|בחור/.test(t))return'm';return who==1?'m':'f'}
+function makeSong(opt={}){const t=$('topic').value.trim(),hit=themes(t),th=S.wth||hit[0]||(opt.luck?TK[R(TK.length)]:t?'hope':TK[R(TK.length)]),ok={love:['longing'],longing:['love'],mother:['longing'],home:['longing'],pain:['longing']}[th]||[],sec=hit.find(x=>x!=th&&ok.includes(x));
+  stop();before=JSON.stringify(S);$('cback').hidden=false;const B=BANK[th],si=S.wst!==''?+S.wst:B.st[R(B.st.length)],g=G[si];S.style=si;S.tempo=Math.max(50,Math.min(160,g[3]+R(13)-6));S.meter=g[4];S.rh=g[6];S.ins=[...g[5]];const more=[0,1,2,3,9,24,17].filter(i=>!S.ins.includes(i));if(S.ins.length<4)S.ins.push(more[R(more.length)]);
+  const sad=['longing','pain'].includes(th),glad=['joy','wedding'].includes(th);S.q=Math.random()<.5?g[2]:sad?[1,3,4][R(3)]:glad?[3,5,0][R(3)]:[0,2,3][R(3)];S.key=R(12);S.who=S.wwho!==''?+S.wwho:th=='wedding'||th=='joy'?[2,3][R(2)]:R(2);S.reg=S.who==1?R(2)+1:R(3);S.tex=[sad?5:glad?3:0,...(Math.random()<.7?[6]:[]),...(th=='child'?[1]:[])];S.mood=[{love:1,longing:0,mother:0,home:3,joy:2,wedding:2,pain:5,hope:3,faith:4,child:1}[th]];
+  const li=[['krar',0],['masenqo',1],['washint',2]].filter(x=>S.ins.includes(x[1]));S.lead=li.length?li[R(li.length)][1]:LEAD.findIndex(x=>S.ins.some(i=>INS[i][3]==x[0]));if(S.lead<0)S.lead=0;S.orn=[1,1,2,4,0][R(5)];S.mix=[90,50,35,glad?60:40,40];S.vr='';S.extra=['starts with solo '+LEAD[S.lead][0]+', builds into the chorus','call and response in the chorus, quiet bridge','drums enter in the first chorus, big last chorus'][R(3)];
+  if(S.ref)keepRef(S,S.secs);S.th=th;S.sec2=sec||'';S.ad=person(t,th,S.who);S.parts=words(th,sec,S.ad,S.who==2);S.name=B.t[R(B.t.length)];S.note=`שיר על ${B.he}${sec?' ו'+BANK[sec].he:''}. המילים והלחן נוצרו כאן במערכת, בלי אינטרנט.`;
+  if(!(S.ref&&S.ref.k[3]))S.secs=[0,1,2].map(k=>tune(k,lineBeats(k)||[8,8,8,8]));S.id='';S.made=1;S.sec=0;S.bar=0;hist=[];fut=[];finish(S.wth||hit.length||opt.luck?`השיר מוכן. נושא: ${B.he}${sec?' ו'+BANK[sec].he:''}.`:`לא זיהיתי את הנושא, אז כתבתי על ${B.he}. אפשר לבחור נושא ברשימה.`)}
+function finish(m){try{localStorage.setItem('amharic-studio-used',JSON.stringify(used))}catch(e){}all();$('cmsg').textContent=m;if(S.view=='make')$('res').scrollIntoView({block:'start'})}
+const localWords=()=>{const th=S.th||themes($('topic').value)[0]||'love';S.th=th;S.ad=person($('topic').value,th,S.who);S.parts=words(th,S.sec2,S.ad,S.who==2)};
+const CH=[['מילים אחרות',/מילים/,()=>localWords()],['לחן אחר',/לחן|מנגינה/,()=>{S.secs=[0,1,2].map(k=>tune(k,lineBeats(k)||[8,8,8,8]))}],['מהיר יותר',/מהיר|קצבי/,()=>{S.tempo=Math.min(160,Math.round(S.tempo*1.15))}],['איטי יותר',/איטי|רגוע|לאט/,()=>{S.tempo=Math.max(50,Math.round(S.tempo*.87))}],['שמח יותר',/שמח/,()=>{S.q=[0,5,3][R(3)];S.tempo=Math.min(160,Math.round(S.tempo*1.1));S.mood=[2];S.mix[3]=65;if(!S.ins.includes(24))S.ins.push(24)}],['עצוב יותר',/עצוב|נוגה/,()=>{S.q=[1,4][R(2)];S.tempo=Math.max(50,Math.round(S.tempo*.88));S.mood=[5];S.tex=[5,6];S.mix[3]=25}],['זמרת',/זמרת|אישה/,()=>{S.who=1;S.reg=1;if(S.th)localWords()}],['זמר',/זמר(?!ת)|גבר/,()=>{S.who=0;S.reg=0;if(S.th)localWords()}],['דואט',/דואט|שניים/,()=>{S.who=2;if(S.th)localWords()}],['כלים אחרים',/כלים/,()=>{const p=[0,1,2,3,4,9,17,19,22,24,15].sort(()=>Math.random()-.5).slice(0,4);S.ins=p}]];
+function change(list){stop();before=JSON.stringify(S);$('cback').hidden=false;push();list.forEach(x=>x[2]());S.note=S.note||'';finish('שיניתי: '+list.map(x=>x[0]).join(', ')+'.')}
+function swapPart(i){const p=S.parts[i],th=S.th||'love',n=words(th,'',S.ad||'f',S.who==2),q=n.find(x=>x[0]==p[0])||n[1];keep('החלק הוחלף.');if(p[0]=='Chorus')S.parts.forEach(x=>{if(x[0]=='Chorus'){x[1]=q[1];x[3]=q[3]}});else{p[1]=q[1];p[3]=q[3]}parts();save()}
+
 /* library */
 let col=null,ready=false,list=[];
 const local=()=>{try{return JSON.parse(localStorage.getItem(LIB))||[]}catch(e){return[]}};
@@ -473,7 +599,7 @@ function songs(){const w=$('songs');w.textContent='';if(!list.length){lm(ready?'
 async function saveSong(){const name=$('sname').value.trim()||'שיר בלי שם';if(!ready)return lm('הספרייה עוד נטענת. נסה שוב בעוד רגע.');S.name=name;$('sname').value=name;if(!S.id)S.id='s'+Date.now().toString(36)+R(1e4);const o={name,json:JSON.stringify(S),at:Date.now()};$('ssave').disabled=true;
   try{if(col)await col.doc(S.id).set(o);else{list=[{id:S.id,...o},...list.filter(z=>z.id!==S.id)];localStorage.setItem(LIB,JSON.stringify(list))}save();songs();lm(col?'נשמר. השיר זמין בכל מכשיר שבו אתה מחובר.':'נשמר במכשיר הזה בלבד.')}catch(e){lm('השמירה לא הצליחה. נסה שוב.')}$('ssave').disabled=false}
 async function connect(){const c=window.claude,w=(n,t)=>c?.use?Promise.race([c.use(n),new Promise(r=>setTimeout(()=>r(null),t))]).catch(()=>null):null;
-  (async()=>{sample=await w('sample',20000);aiOff=!sample;aiState();if(!sample)$('cmsg').textContent=$('amsg').textContent='כתיבה עם Claude לא זמינה בתצוגה הזו. אפשר לכתוב ידנית, או לבקש מ-Claude בצ׳אט.'})();
+  (async()=>{sample=await w('sample',20000);aiOff=!sample;aiState();$('aibox').hidden=!sample})();
   const [db,u]=await Promise.all([w('db',12000),w('user',12000)]);let id=null;try{id=u&&await u.id()}catch(e){}
   if(db&&id){col=db.collection('data/users/'+id);const t=setTimeout(()=>{ready=true;songs()},10000);col.orderBy('at','desc').onSnapshot(s=>{clearTimeout(t);ready=true;list=s.docs.map(d=>({...d.data(),id:d.id}));songs()},()=>{clearTimeout(t);col=null;list=local();ready=true;songs()})}else{list=local();ready=true;songs()}}
 
@@ -485,7 +611,7 @@ function draw(){
   $('len').innerHTML=[1,2,3,4].map(i=>`<button data-i="${i}" aria-pressed="${S.len===i}">${i}</button>`).join('');
   $('tempo').value=S.tempo;$('tv').textContent=S.tempo;$('meter').value=S.meter;$('key').value=S.key;MIX.forEach((m,i)=>$('m'+i).value=S.mix[i]);
   melody();output()}
-function all(){$('sname').value=S.name;$('topic').value=S.topic;$('wst').value=S.wst;$('wwho').value=S.wwho;$('exc').value=S.exc;$('range').value=S.range;$('full').value=S.full;parts();draw();songs();sheet();if(S.ref&&!found)$('rmsg').textContent=`השיר הזה מותאם לדוגמה "${S.ref.name}".`;$('rdrop').hidden=!S.ref&&!found;show(S.view)}
+function all(){$('sname').value=S.name;$('topic').value=S.topic;$('wst').value=S.wst;$('wwho').value=S.wwho;$('wth').value=S.wth;$('exc').value=S.exc;$('range').value=S.range;$('full').value=S.full;parts();draw();songs();sheet();if(S.ref&&!found)$('rmsg').textContent=`השיר הזה מותאם לדוגמה "${S.ref.name}".`;$('rdrop').hidden=!S.ref&&!found;show(S.view)}
 const say=t=>$('msg').textContent=t;
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);say(ok)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();let r=false;try{r=document.execCommand('copy')}catch(x){}a.remove();say(r?ok:'ההעתקה נחסמה. סמן את הטקסט והעתק ידנית.')}}
 const listNow=()=>S.range=='song'?order():[S.sec];
@@ -525,7 +651,7 @@ function start(d){
   $('tempo').oninput=e=>{stop();S.tempo=+e.target.value;$('tv').textContent=S.tempo;output()};
   $('meter').onchange=e=>{stop();S.meter=+e.target.value;fitR();draw()};$('key').onchange=e=>{stop();S.key=+e.target.value;draw()};
   $('rec').onclick=record;$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f){stop();hear(f)}};
-  $('add').onclick=()=>{S.parts.push(['Verse','',0,'']);parts();save()};$('write').onclick=aiSong;$('halt').onclick=()=>ctl&&ctl.abort();$('topic').oninput=e=>{S.topic=e.target.value;save()};
+  $('add').onclick=()=>{S.parts.push(['Verse','',0,'']);parts();save()};$('write').onclick=()=>{keep('המילים הוחלפו. אפשר להחזיר את הקודמות.');localWords();parts();save()};$('halt').onclick=()=>ctl&&ctl.abort();$('topic').oninput=e=>{S.topic=e.target.value;save()};
   $('back').onclick=()=>{const n=cp(S.parts);S.parts=prev;prev=n;stop();parts();save();$('amsg').textContent='הוחלפו המילים. לחיצה נוספת מחזירה.'};
   $('exc').oninput=e=>{S.exc=e.target.value;save()};$('range').onchange=e=>{S.range=e.target.value;save()};$('full').onchange=e=>{S.full=e.target.value;save()};
   $('cs').onclick=()=>copy(styleText(),'הסגנון הועתק.');$('cl').onclick=()=>copy(lyrText(),'המילים הועתקו.');$('ce').onclick=()=>copy(S.exc,'הטקסט הועתק.');
@@ -533,13 +659,17 @@ function start(d){
   $('mid').onclick=()=>give('melody-midi.zip',()=>zip('melody.mid',midiFile()));
   $('wst').innerHTML='<option value="">כל סגנון</option>'+G.map((g,i)=>`<option value="${i}">${g[1]}</option>`).join('');$('wwho').innerHTML='<option value="">כל זמר</option>'+WHO.map((g,i)=>`<option value="${i}">${g[1]}</option>`).join('');
   ['wst','wwho'].forEach(k=>$(k).onchange=e=>{S[k]=e.target.value;save()});
-  $('create').onclick=()=>create();$('luck').onclick=()=>create(1);$('revise').onclick=revise;$('halt2').onclick=()=>ctl&&ctl.abort();
+  $('wth').innerHTML='<option value="">נושא: לפי מה שכתבתי</option>'+TK.map(k=>`<option value="${k}">${BANK[k].he}</option>`).join('');$('wth').onchange=e=>{S.wth=e.target.value;save()};
+  $('create').onclick=()=>{if(!$('topic').value.trim()&&!S.wth){$('cmsg').textContent='כתוב על מה השיר, בחר נושא מהרשימה או לחץ על הפתע אותי.';$('topic').focus();return}makeSong()};$('luck').onclick=()=>{const k=S.wth;S.wth=k||TK[R(TK.length)];makeSong({luck:1});S.wth=k;$('wth').value=k;save()};
+  $('quick').innerHTML=CH.map((x,i)=>`<button data-i="${i}">${x[0]}</button>`).join('');$('quick').onclick=e=>{const i=e.target.dataset.i;if(i)change([CH[i]])};
+  $('revise').onclick=()=>{const t=$('chg').value.trim(),l=CH.filter(x=>x[1].test(t));if(!t)return $('cmsg').textContent='כתוב מה לשנות, או לחץ על אחד הכפתורים.';if(!l.length)return $('cmsg').textContent='לא הבנתי את הבקשה. נסה אחד מהכפתורים, למשל מהיר יותר או מילים אחרות.';change(l);$('chg').value=''};
+  $('createai').onclick=()=>create();$('reviseai').onclick=revise;$('halt2').onclick=()=>ctl&&ctl.abort();
   $('cback').onclick=()=>{const n=JSON.stringify(S);stop();load(JSON.parse(before));before=n;hist=[];fut=[];S.view='make';all();$('cmsg').textContent='השירים הוחלפו. לחיצה נוספת מחזירה.'};
   $('rfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)reference(f)};$('rapply').onclick=useRef;$('rh2').onclick=()=>found&&retime(found.bt/2,found.meter);$('rd2').onclick=()=>found&&retime(found.bt*2,found.meter);$('rmt').onclick=()=>found&&retime(found.meter==6?found.bt*1.5<=160?found.bt*1.5:found.bt*.75:found.bt/1.5>=50?found.bt/1.5:found.bt*4/3,found.meter==6?8:6);$('rdrop').onclick=()=>{stop();found=origB=null;S.ref=null;S.vr='';$('rfound').hidden=$('rorig').hidden=$('rdrop').hidden=true;output();$('rmsg').textContent='הדוגמה הוסרה. ההגדרות בשיר נשארו.'};
   $('rorig').onclick=()=>{if(src)return stop();if(!origB)return;audio();src=ctx.createBufferSource();src.buffer=origB;src.connect(ctx.destination);src.onended=stop;src.start();$('rorig').textContent='עצור'};
   $('rplay').onclick=()=>play('rplay',order());$('rsend').onclick=()=>{show('out');scrollTo(0,0)};$('rsave').onclick=()=>{$('lib').hidden=false;$('libb').setAttribute('aria-expanded',true);saveSong();$('lib').scrollIntoView({block:'nearest'})};
   $('libb').onclick=()=>{const h=$('lib').hidden;$('lib').hidden=!h;$('libb').setAttribute('aria-expanded',h)};$('ssave').onclick=saveSong;
-  $('snew').onclick=()=>{stop();const v=S.view;load({view:v,parts:[['Verse','',0,''],['Chorus','',1,'']]});hist=[];fut=[];prev=null;$('back').hidden=true;all();lm('שיר חדש. השיר הקודם נשאר רק אם שמרת אותו.')};
+  $('snew').onclick=()=>{stop();const v=S.view;load({view:v,v3:1,parts:[['Verse','',0,''],['Chorus','',1,'']]});hist=[];fut=[];prev=null;$('back').hidden=true;all();lm('שיר חדש. השיר הקודם נשאר רק אם שמרת אותו.')};
   $('sname').oninput=e=>{S.name=e.target.value;save()};
   all();connect()}
 window.claude?.hot?.snapshot?.(()=>({S}));
