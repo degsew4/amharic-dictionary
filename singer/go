@@ -1,0 +1,1 @@
+python3 -u sing_song.py sample_song.json full 8 2>err; tail -5 err

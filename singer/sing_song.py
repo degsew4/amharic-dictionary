@@ -1,4 +1,4 @@
-"""python3 sing_song.py song.json full|test   ->  result/song.mp3, result/song_other.mp3, result/vocal.mp3, result/report.json"""
+"""python3 sing_song.py song.json full|test   ->  result/song_clear.mp3, result/song_smooth.mp3, result/vocal.mp3, result/report.json"""
 import json, os, sys, subprocess, pathlib, time, gc, shutil
 import numpy as np, soundfile as sf, amvoice as A
 from scipy.signal import resample_poly
@@ -50,8 +50,8 @@ def main(song, part, takes=5, bands=2, am=os.path.expanduser('~/.local/bin/acemu
     (hit, off, tempo), d = best
     E = Ear(); theirs = E.score(A.pcm(d / 'vocals.wav', A.SR), [(a * tempo + off, b * tempo + off, w) for a, b, w in times])[0]; E.close(); say('להשוואה, הזמר של ACE עצמו:', theirs)
     # 4. the mix
-    a = [(smooth, y, 24000)] * (y is not None) + [(dry, v, A.SR)]; names = ['song.mp3', 'song_other.mp3']
-    for (s, x, r), n in zip(a, names):
+    a = [(dry, v, A.SR, 'song_clear.mp3')] + [(smooth, y, 24000, 'song_smooth.mp3')] * (y is not None)
+    for s, x, r, n in a:
         A.mix(A.retime(x, r, tempo), r, d / 'no_vocals.wav', R / n, off); say(n, 'בהירות', s)
     sf.write(W / 'v.wav', a[0][1] / np.abs(a[0][1]).max() * .8, a[0][2]); run(['ffmpeg', '-y', '-v', 'error', '-i', str(W / 'v.wav'), str(R / 'vocal.mp3')])
     json.dump(dict(title=song['title'], shift=sh, clear_dry=dry, clear_converted=smooth, clear_ace=theirs, band=[hit, off, tempo], heard=[[w, h] for (_, _, w), h in zip(times, heard)]), open(R / 'report.json', 'w'), ensure_ascii=False, indent=1); say('סיום')
