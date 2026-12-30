@@ -109,7 +109,7 @@ def place(segs, groups, end, core=None):
         if core is None: P += [(a + (b - a) / 3, v0 + (v1 - v0) / 3), (a + (b - a) * 2 / 3, v0 + (v1 - v0) * 2 / 3)]
         P += [(b, v1), (stop, z)]
     return P
-def sing(wav, segs, groups, end, seed=0, steady=True):
+def sing(wav, segs, groups, end, seed=0, steady=True, natural=False):
     import pyworld as pw
     from scipy.ndimage import gaussian_filter1d
     x = wav.astype(np.float64); f, tt = pw.harvest(x, SR, f0_floor=65, f0_ceil=600, frame_period=HOP * 1000); f = pw.stonemask(x, f, tt, SR)
@@ -140,6 +140,7 @@ def sing(wav, segs, groups, end, seed=0, steady=True):
         if stop - s > .42: u = T[h] - s; vib[h] = np.clip((u - .22) / .3, 0, 1) * .3 * np.sin(2 * np.pi * (5.4 + rng.normal() * .15) * u)
     pit = gaussian_filter1d(pit, .022 / HOP) + vib + gaussian_filter1d(rng.normal(size=N), 12) * .35
     f0 = np.where(V, 440 * 2 ** ((pit - 69) / 12), 0)
+    if natural: f0 = np.where(V, np.interp(src / HOP, np.flatnonzero(voiced), f[voiced]), 0)
     y = pw.synthesize(f0, S.copy(order='C'), A.copy(order='C'), SR, HOP * 1000)
     e = np.ones(N); k = T > end - .1; e[k] = np.clip(1 - (T[k] - end + .1) / .2, 0, 1); e[:3] = [0, .3, .7]
     return t0, y * np.interp(np.arange(len(y)) / SR, np.arange(N) * HOP, e), f0
