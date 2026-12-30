@@ -7,7 +7,7 @@ SR, HOP = 16000, .005          # speech model rate, WORLD frame in seconds
 BLK = [0x1200 + 8 * i for i in range(43)]
 
 # cons/coda: longest consonants in seconds, share: their largest part of a note, glide: how softly notes join, vib: semitones, wob: how much of the speech melody stays
-O = dict(cons=.16, coda=.2, share=.38, glide=.022, vib=.3, wob=0., rate=.9)
+O = dict(cons=.26, coda=.3, share=.55, glide=.045, vib=.18, wob=.6, rate=.9)
 
 # ---------- melody ----------
 PC = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
@@ -166,15 +166,37 @@ def sing(wav, segs, groups, end, seed=0, steady=True, natural=False):
     y = pw.synthesize(f0, S.copy(order='C'), A.copy(order='C'), SR, HOP * 1000)
     e = np.ones(N); k = T > end - .1; e[k] = np.clip(1 - (T[k] - end + .1) / .2, 0, 1); e[:3] = [0, .3, .7]
     return t0, y * np.interp(np.arange(len(y)) / SR, np.arange(N) * HOP, e), f0
-def vocal(part, say, seed=0, shift=0, steady=True):
-    """Whole dry vocal line, its pitch every 20 ms and the line times"""
-    L, total, _ = lines_of(part); n = int((total + 2) * SR); out = np.zeros(n); f50 = np.zeros(int((total + 2) * 50) + 1); times = []
+def shift_abc(abc, n):
+    """moves the whole score, chords and key by n semitones"""
+    N = ['C', '^C', 'D', '^D', 'E', 'F', '^F', 'G', '^G', 'A', '^A', 'B']; F = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']; KM = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B']; KJ = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']
+    pc = lambda t: (PC[t[0]] + t.count('#') - t[1:].count('b')) % 12
+    def chord(m): r = re.match('[A-G][#b]?', m[1])[0]; return '"' + F[(pc(r) + n) % 12] + m[1][len(r):] + '"'
+    def note(m):
+        a, l, o = m.groups(); x = 60 + PC[l.upper()] + 12 * l.islower() + 12 * o.count("'") - 12 * o.count(',') + (a == '^') + n; k = N[x % 12]; v = x // 12 - 5
+        return ('^' if k[0] == '^' else '=') + (k[-1].lower() + "'" * (v - 1) if v > 0 else k[-1] + ',' * -v)
+    out = []
+    for r in abc.split('\n'):
+        if r.startswith('K:'): t = r[2:].strip(); q = t.endswith('m'); x = (pc(t.rstrip('m')) + n) % 12; r = 'K:' + (KM[x] + 'm' if q else KJ[x])
+        elif '|' in r: r = '|'.join(re.sub('\0', lambda m, c=iter(re.findall('"[^"]*"', b)): chord(re.match('"(.*)"', next(c))), re.sub(r"([\^=]?)([A-Ga-g])([,']*)", note, re.sub('"[^"]*"', '\0', b))) for b in r.split('|'))
+        out.append(r)
+    return '\n'.join(out)
+def best_shift(part, want=50):
+    """moves the melody into a comfortable male range"""
+    n = [x[2] for _, N in lines_of(part)[0] for x in N]; return int(round(want - np.median(n)))
+def vocal(part, say, seed=0, shift=0, steady=False, ear=None, takes=1, log=None):
+    """Whole dry vocal line, its pitch every 20 ms and the line times. With an ear, every line keeps its clearest take."""
+    L, total, _ = lines_of(part); n = int((total + 2) * SR); out = np.zeros(n); f50 = np.zeros(int((total + 2) * 50) + 1); times = []; memo = {}
     for i, (words, notes) in enumerate(L):
-        wav, segs, _ = say(words, seed + i)
         nxt = L[i + 1][1][0][0] if i + 1 < len(L) else 1e9; s, d, _ = notes[-1]; end = min(s + d, s + 1.7, nxt - .22)
         if end < s + .12: end = s + d * .7
-        notes = [(a, b, m + shift) for a, b, m in notes]; g = assign(notes, len(segs))
-        t0, y, f0 = sing(wav, segs, g, end, seed + i, steady); r = np.sqrt((y ** 2).mean()) + 1e-9; y = y * .08 / r
+        t00 = notes[0][0]; rel = [(a - t00, b, m + shift) for a, b, m in notes]; key = (words, str(np.round(rel, 3)), round(end - t00, 3))
+        if key not in memo:
+            c = []
+            for k in range(takes if ear else 1):
+                wav, segs, _ = say(words, seed + 100 * k + sum(map(ord, words)) % 97); y = sing(wav, segs, assign(rel, len(segs)), end - t00, seed + k, steady)
+                c.append((ear(y[1], words) if ear else 0, -k, y))
+            memo[key] = max(c, key=lambda z: z[:2]); log and log(words, [z[0] for z in c])
+        t0, y, f0 = memo[key][2]; t0 = t0 + t00; r = np.sqrt((y ** 2).mean()) + 1e-9; y = y * .08 / r
         a = int(round(t0 * SR)); b = max(0, -a); a = max(a, 0); y = y[b:][:n - a]; out[a:a + len(y)] += y
         ts = np.arange(int(max(t0, 0) * 50) + 1, min(int((t0 + (len(f0) - 1) * HOP) * 50), len(f50) - 1)); q = np.clip(((ts / 50 - t0) / HOP).round().astype(int), 0, len(f0) - 1); f50[ts] = np.maximum(f50[ts], f0[q])
         times.append((t0, end, words))
@@ -201,6 +223,10 @@ def follow(part, voice):
             w = want[np.clip(((t - o) / k * 50).astype(int), 0, len(want) - 1)]; z = (m - w + 6) % 12 - 6; h = np.mean(np.abs(z) < .7)
             if h > best[0]: best = (float(h), float(o), float(k))
     return best
+def retime(x, sr, k):
+    """tiny tempo correction without changing the pitch"""
+    if abs(k - 1) < .0015: return x
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(sr), '-ac', '1', '-i', '-', '-af', f'atempo={1 / k:.5f}', '-f', 'f32le', '-ac', '1', '-ar', str(sr), '-'], input=np.asarray(x, np.float32).tobytes(), capture_output=True); return np.frombuffer(r.stdout, np.float32).astype(float)
 def mix(vox, vsr, band, out, offset=0, tempo=1, gain=1.5):
     """vocal over the band, both at 48 kHz stereo"""
     from scipy.signal import butter, sosfilt, resample_poly, fftconvolve
