@@ -86,7 +86,7 @@ class Speaker:
         return wav, segs, words
 
 # ---------- speech to singing ----------
-def place(segs, groups, end):
+def place(segs, groups, end, core=None):
     """(output time, source time) pairs. The vowel starts on the beat; consonants keep close to their spoken length."""
     P = []; n = len(segs); on = []; co = []
     for s in segs:
@@ -101,19 +101,29 @@ def place(segs, groups, end):
         nxt = t[i + 1] if i + 1 < n else end
         nc = min(max(on[i + 1][1] - on[i + 1][0], 0), .16, (nxt - t[i]) * .38) if i + 1 < n else 0
         stop = nxt - nc; coda = min(max(z - v1, 0), .14, (stop - t[i]) * .4)
-        P += [(t[i] - c, a0), (t[i], v0), (stop - coda, v1), (stop, z)]
+        a, b = t[i], stop - coda; P += [(t[i] - c, a0), (a, v0)]
+        if core is None: h0 = h1 = None
+        else:                                  # only the steady heart of the vowel is held, its edges keep their speed
+            m = core(v0, v1); w = min(.02, (v1 - v0) * .15); h0, h1 = max(v0, m - w), min(v1, m + w); left, right = h0 - v0, v1 - h1
+            r = min(1, (b - a) * .8 / max(left + right, 1e-6)); P += [(a + left * r, h0), (b - right * r, h1)]
+        if core is None: P += [(a + (b - a) / 3, v0 + (v1 - v0) / 3), (a + (b - a) * 2 / 3, v0 + (v1 - v0) * 2 / 3)]
+        P += [(b, v1), (stop, z)]
     return P
-def sing(wav, segs, groups, end, seed=0):
+def sing(wav, segs, groups, end, seed=0, steady=True):
     import pyworld as pw
     from scipy.ndimage import gaussian_filter1d
     x = wav.astype(np.float64); f, tt = pw.harvest(x, SR, f0_floor=65, f0_ceil=600, frame_period=HOP * 1000); f = pw.stonemask(x, f, tt, SR)
     sp = pw.cheaptrick(x, f, tt, SR); ap = pw.d4c(x, f, tt, SR)
-    P = place(segs, groups, end); t0 = P[0][0]; N = int((P[-1][0] + .12 - t0) / HOP) + 1; T = t0 + np.arange(N) * HOP
+    lb = np.log(sp[:, :384].reshape(len(sp), -1, 12).mean(2) + 1e-12); lv = lb.max(1); flux = np.r_[0, np.abs(np.diff(lb, axis=0)).mean(1)]; flux = gaussian_filter1d(flux, 2); lv = gaussian_filter1d(lv, 2)
+    def core(a, b):                            # loud, voiced and changing the least
+        i, j = int(a / HOP), max(int(b / HOP), int(a / HOP) + 1); q = np.arange(i, min(j, len(f))); q = q if len(q) else np.array([min(i, len(f) - 1)])
+        mid = np.abs((q - q.mean()) / max(len(q) / 2, 1)); return q[np.argmin(flux[q] * 2 - lv[q] * .5 + .8 * mid ** 2 + 5 * (f[q] == 0))] * HOP
+    P = place(segs, groups, end, core if steady else None); t0 = P[0][0]; N = int((P[-1][0] + .12 - t0) / HOP) + 1; T = t0 + np.arange(N) * HOP
     po = np.maximum.accumulate(np.array([p[0] for p in P]) + 1e-6 * np.arange(len(P))); ps = np.maximum.accumulate([p[1] for p in P])
     src = np.interp(T, po, ps)
     src = src + (T > po[-1]) * (T - po[-1])
     vowel = np.zeros(N, bool)
-    for i in range(len(segs)): a, b = P[4 * i + 1][0], P[4 * i + 2][0]; vowel |= (T >= a) & (T < b)
+    for i in range(len(segs)): a, b = P[6 * i + 1][0], P[6 * i + 4][0]; vowel |= (T >= a) & (T < b)
     fi = np.clip(src / HOP, 0, len(f) - 1.001); voiced = f > 0; near = np.arange(len(f))
     if voiced.any():
         vi = np.flatnonzero(voiced); near = vi[np.abs(vi[None] - near[:, None]).argmin(1)]
@@ -133,7 +143,7 @@ def sing(wav, segs, groups, end, seed=0):
     y = pw.synthesize(f0, S.copy(order='C'), A.copy(order='C'), SR, HOP * 1000)
     e = np.ones(N); k = T > end - .1; e[k] = np.clip(1 - (T[k] - end + .1) / .2, 0, 1); e[:3] = [0, .3, .7]
     return t0, y * np.interp(np.arange(len(y)) / SR, np.arange(N) * HOP, e), f0
-def vocal(part, say, seed=0, shift=0):
+def vocal(part, say, seed=0, shift=0, steady=True):
     """Whole dry vocal line, its pitch every 20 ms and the line times"""
     L, total, _ = lines_of(part); n = int((total + 2) * SR); out = np.zeros(n); f50 = np.zeros(int((total + 2) * 50) + 1); times = []
     for i, (words, notes) in enumerate(L):
@@ -141,7 +151,7 @@ def vocal(part, say, seed=0, shift=0):
         nxt = L[i + 1][1][0][0] if i + 1 < len(L) else 1e9; s, d, _ = notes[-1]; end = min(s + d, s + 1.7, nxt - .22)
         if end < s + .12: end = s + d * .7
         notes = [(a, b, m + shift) for a, b, m in notes]; g = assign(notes, len(segs))
-        t0, y, f0 = sing(wav, segs, g, end, seed + i); r = np.sqrt((y ** 2).mean()) + 1e-9; y = y * .08 / r
+        t0, y, f0 = sing(wav, segs, g, end, seed + i, steady); r = np.sqrt((y ** 2).mean()) + 1e-9; y = y * .08 / r
         a = int(round(t0 * SR)); b = max(0, -a); a = max(a, 0); y = y[b:][:n - a]; out[a:a + len(y)] += y
         ts = np.arange(int(max(t0, 0) * 50) + 1, min(int((t0 + (len(f0) - 1) * HOP) * 50), len(f50) - 1)); q = np.clip(((ts / 50 - t0) / HOP).round().astype(int), 0, len(f0) - 1); f50[ts] = np.maximum(f50[ts], f0[q])
         times.append((t0, end, words))
