@@ -63,26 +63,43 @@ class Speaker:
         self.m = VitsModel.from_pretrained(n).to(self.dev).eval(); self.tok = VitsTokenizer.from_pretrained(n); self.u = uroman.Uroman()
         self.vocab = self.tok.get_vocab(); self.seen = None
         self.m.duration_predictor.register_forward_hook(lambda a, b, o: setattr(self, 'seen', o))
-        self.m.speaking_rate = .72; self.m.noise_scale = .4; self.m.noise_scale_duration = .3
+        self.m.speaking_rate = .9; self.m.noise_scale = .4; self.m.noise_scale_duration = .3
     def rom(self, s): return self.u.romanize_string(s, lcode='amh').strip().lower()
-    def say(self, line, seed=0):
-        """audio and, per syllable, [(is_vowel, start, end)...] in seconds"""
-        words = syllables(line); chars = []       # (character, syllable index or -1)
-        k = 0
-        for wi, w in enumerate(words):
+    def raw(self, line, seed=0):
+        """audio, and the model's own rough (start, end) of every letter"""
+        chars, k = [], 0
+        for wi, w in enumerate(re.findall('[\u1200-\u135a]+', line)):
             if wi: chars.append((' ', -1))
-            for s in w:
-                chars += [(c, k) for f in s for c in self.rom(f)]; k += 1
-        chars = [(c, i) for c, i in chars if c in self.vocab]
+            for f in w: chars += [(c, k) for c in self.rom(f) if c in self.vocab]; k += 1
         ids = [0]
         for c, _ in chars: ids += [self.vocab[c], 0]
         self.t.manual_seed(seed); x = self.t.tensor([ids], device=self.dev)
         with self.t.no_grad(): wav = self.m(input_ids=x, attention_mask=self.t.ones_like(x)).waveform[0].float().cpu().numpy()
-        d = np.ceil(np.exp(self.seen[0, 0].float().cpu().numpy()) / self.m.speaking_rate)
-        e = np.cumsum(d) * len(wav) / d.sum() / SR; b = np.r_[0, e[:-1]]
-        segs = [[] for _ in range(k)]
-        for j, (c, i) in enumerate(chars):       # a blank belongs to the letter before it
-            if i >= 0: segs[i].append((c in 'aeiou', b[2 * j + 1] if j else b[0], e[2 * j + 2]))
+        d = np.ceil(np.exp(self.seen[0, 0].float().cpu().numpy()) / self.m.speaking_rate); e = np.cumsum(d) * len(wav) / d.sum() / SR; b = np.r_[0, e[:-1]]
+        sp = [[1e9, 0] for _ in range(k)]
+        for j, (c, i) in enumerate(chars):
+            if i >= 0: sp[i] = [min(sp[i][0], b[2 * j + 1]), max(sp[i][1], e[2 * j + 2])]
+        return wav, sp
+    def study(self, lines, rounds=10):
+        """reads the lines aloud and learns where each letter starts and ends in this voice"""
+        import align as al
+        data = []
+        for i, l in enumerate(lines):
+            w, sp = self.raw(l, 500 + i); F, _ = al.features(w); ph = al.phones(l); data.append((F, ph, al.guess(ph, sp, len(F))))
+        self.al = al.Aligner().fit(data, rounds); return self
+    def say(self, line, seed=0):
+        """audio and, per syllable, [(is_vowel, start, end)...] in seconds"""
+        import align as al
+        wav, sp = self.raw(line, seed); F, _ = al.features(wav); L = self.al.letters(F, al.phones(line), len(sp)); words = syllables(line); segs, k = [], 0
+        for w in words:
+            for s in w:
+                q = []
+                for _ in s:
+                    a, v, e = L[k]; k += 1
+                    if a is None: continue
+                    if v is None: q.append((False, a, e))
+                    else: q += [(False, a, v)] * (v > a) + [(True, v, e)]
+                segs.append(q or [(True, segs[-1][-1][2] if segs else 0, (segs[-1][-1][2] if segs else 0) + .02)])
         return wav, segs, words
 
 # ---------- speech to singing ----------
@@ -100,7 +117,7 @@ def place(segs, groups, end, core=None):
         prev = t[i] - (t[i - 1] if i else t[i] - .5); c = min(max(a1 - a0, 0), .16, prev * .38)
         nxt = t[i + 1] if i + 1 < n else end
         nc = min(max(on[i + 1][1] - on[i + 1][0], 0), .16, (nxt - t[i]) * .38) if i + 1 < n else 0
-        stop = nxt - nc; coda = min(max(z - v1, 0), .14, (stop - t[i]) * .4)
+        stop = nxt - nc; coda = min(max(z - v1, 0), .2, (stop - t[i]) * .4)
         a, b = t[i], stop - coda; P += [(t[i] - c, a0), (a, v0)]
         if core is None: h0 = h1 = None
         else:                                  # only the steady heart of the vowel is held, its edges keep their speed
@@ -113,7 +130,7 @@ def sing(wav, segs, groups, end, seed=0, steady=True, natural=False):
     import pyworld as pw
     from scipy.ndimage import gaussian_filter1d
     x = wav.astype(np.float64); f, tt = pw.harvest(x, SR, f0_floor=65, f0_ceil=600, frame_period=HOP * 1000); f = pw.stonemask(x, f, tt, SR)
-    sp = pw.cheaptrick(x, f, tt, SR); ap = pw.d4c(x, f, tt, SR)
+    sp = pw.cheaptrick(x, f, tt, SR); ap = pw.d4c(x, f, tt, SR); dv = pw.dio(x, SR, f0_floor=65, f0_ceil=600, frame_period=HOP * 1000, allowed_range=.12)[0]; f = np.where(np.r_[dv, np.zeros(len(f))][:len(f)] > 0, f, 0)
     lb = np.log(sp[:, :384].reshape(len(sp), -1, 12).mean(2) + 1e-12); lv = lb.max(1); flux = np.r_[0, np.abs(np.diff(lb, axis=0)).mean(1)]; flux = gaussian_filter1d(flux, 2); lv = gaussian_filter1d(lv, 2)
     def core(a, b):                            # loud, voiced and changing the least
         i, j = int(a / HOP), max(int(b / HOP), int(a / HOP) + 1); q = np.arange(i, min(j, len(f))); q = q if len(q) else np.array([min(i, len(f) - 1)])
@@ -123,7 +140,7 @@ def sing(wav, segs, groups, end, seed=0, steady=True, natural=False):
     src = np.interp(T, po, ps)
     src = src + (T > po[-1]) * (T - po[-1])
     vowel = np.zeros(N, bool)
-    for i in range(len(segs)): a, b = P[6 * i + 1][0], P[6 * i + 4][0]; vowel |= (T >= a) & (T < b)
+    for i in range(len(segs)): a, b = P[6 * i + 2][0], P[6 * i + 3][0]; vowel |= (T >= a) & (T < b)
     fi = np.clip(src / HOP, 0, len(f) - 1.001); voiced = f > 0; near = np.arange(len(f))
     if voiced.any():
         vi = np.flatnonzero(voiced); near = vi[np.abs(vi[None] - near[:, None]).argmin(1)]
