@@ -62,7 +62,7 @@ header{padding-bottom:6px}header .row{justify-content:space-between}
 #rfile{position:absolute;opacity:0;width:1px;height:1px}#rfile:focus-visible+label{outline:3px solid var(--red)}
 </style>
 <div id="res" hidden><h2 id="rt" lang="am"></h2><p id="rn"></p><p id="rs" class="small"></p>
-<div class="row"><button class="go" id="rplay">נגן את השיר</button><button id="rsend">העבר ל-Suno</button><button id="rsave">שמור בשירים שלי</button></div>
+<div class="row"><button class="go" id="rplay">נגן את השיר</button><button id="rsend">העבר לזמר AI</button><button id="rsave">שמור בשירים שלי</button></div>
 <h3>מה לשנות?</h3><div class="chips" id="quick"></div><label for="chg" class="small" style="display:block;margin-top:10px">או כתוב במילים</label><textarea id="chg" rows="2" placeholder="למשל: שמח יותר, מהיר יותר, זמרת"></textarea>
 <div class="row" style="margin:8px 0 18px"><button class="go" id="revise">שנה את השיר</button></div>
 <div id="sheet"></div></div>
@@ -89,7 +89,7 @@ input[type=range]{accent-color:var(--red);height:44px;flex:1 1 130px}
 #mel h3{margin-top:0}.mix{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:center}
 .box{background:var(--card);border-radius:14px;padding:14px;margin-top:14px}.box .row button:not(.go){background:var(--bg)}
 #lead button[aria-pressed=false],#rh button[aria-pressed=false],#orn button[aria-pressed=false]{background:var(--bg)}
-#file{position:absolute;opacity:0;width:1px;height:1px}label.btn{display:inline-grid;place-items:center;min-height:44px;border-radius:9px;padding:6px 14px;font-weight:600;background:var(--bg);cursor:pointer}#file:focus-visible+label{outline:3px solid var(--red)}
+#file{position:absolute;opacity:0;width:1px;height:1px}label.btn,a.btn{color:inherit;text-decoration:none;display:inline-grid;place-items:center;min-height:44px;border-radius:9px;padding:6px 14px;font-weight:600;background:var(--bg);cursor:pointer}#file:focus-visible+label{outline:3px solid var(--red)}
 </style>
 <section id="mel">
 <div class="chips" id="qenet" role="group" aria-label="סולם"></div>
@@ -133,7 +133,11 @@ textarea{width:100%;border:0;border-radius:10px;padding:12px;background:#fff6dc;
 <div id="parts"></div><button id="add">הוסף חלק</button></section>
 
 <style>#out textarea{font-size:16px;background:var(--card);color:var(--ink)}#out ol{padding-inline-start:22px;max-width:62ch}#msg{font-weight:700;min-height:26px}</style>
-<section id="out"><h2>שליחה ל-Suno</h2>
+<section id="out"><h2>זמר AI שישיר את השיר</h2>
+<div class="box" id="ace" style="margin-top:0"><h3>ACE Music, חינם לניסיון</h3><p class="small">מנוע שירה באתר נפרד, שדורש הרשמה. בהשוואה עיוורת הוא מדורג לצד Suno. אמהרית לא מופיעה ברשימת השפות שלו, ולכן צריך לנסות ולשמוע.</p>
+<ol><li>פתח את האתר, הירשם ובחר יצירה עם מילים, Custom.</li><li>הדבק את הסגנון ב-Style ואת המילים ב-Lyrics.</li><li>אם ההגייה לא טובה, נסה שוב עם המילים באותיות לטיניות.</li><li>כדי לשמור על הלחן שלך, העלה את קובץ ה-MP3 שלמטה, או הדבק את התווים אם יש שדה Score.</li></ol>
+<div class="row"><a class="btn" href="https://acemusic.ai/create/?mode=lyrics" target="_blank" rel="noopener">פתח את ACE Music</a><button id="as">העתק סגנון</button><button id="al">העתק מילים</button><button id="at">העתק מילים בלטינית</button><button id="ab">העתק תווים</button></div><p id="amsg2" role="status" style="font-weight:700;min-height:24px"></p></div>
+<h2 style="margin-top:26px">Suno</h2>
 <h3><label for="style">טקסט לשדה Style</label></h3><textarea id="style" dir="ltr" rows="6" readonly></textarea>
 <p id="gender"></p>
 <h3><label for="exc">טקסט לשדה Exclude</label></h3><input type="text" id="exc" dir="ltr" style="width:100%">
@@ -609,6 +613,18 @@ const CH=[['מילים אחרות',/מילים/,()=>localWords()],['לחן אח�
 function change(list){stop();before=JSON.stringify(S);$('cback').hidden=false;push();list.forEach(x=>x[2]());S.note=S.note||'';finish('שיניתי: '+list.map(x=>x[0]).join(', ')+'.')}
 function swapPart(i){const p=S.parts[i],th=S.th||'love',n=words(th,'',S.ad||'f',S.who==2),q=n.find(x=>x[0]==p[0])||n[1];keep('החלק הוחלף.');if(p[0]=='Chorus')S.parts.forEach(x=>{if(x[0]=='Chorus'){x[1]=q[1];x[3]=q[3]}});else{p[1]=q[1];p[3]=q[3]}parts();save()}
 
+/* score and Latin spelling for singing engines */
+const ROW='h l h m s r s sh q qw b v t ch h hw n ny - k kh kw w - z zh y d d j g gw - t ch p ts ts f p'.split(' '),BLK=[0x1200,0x1208,0x1210,0x1218,0x1220,0x1228,0x1230,0x1238,0x1240,0x1248,0x1260,0x1268,0x1270,0x1278,0x1280,0x1288,0x1290,0x1298,0x12a0,0x12a8,0x12b8,0x12b0,0x12c8,0x12d0,0x12d8,0x12e0,0x12e8,0x12f0,0x12f8,0x1300,0x1308,0x1310,0,0x1320,0x1328,0x1330,0x1338,0x1340,0x1348,0x1350];
+const VW=['e','u','i','a','e','','o','wa'];
+function latin(t){return t.replace(/[\u1200-\u135a]+/g,w=>{let o='',drop=false;const L=[...w];L.forEach((c,i)=>{const n=c.charCodeAt(0),b=n&~7,v=n&7,k=ROW[BLK.indexOf(b)];if(k==null)return;const guttural=[0x1200,0x1210,0x1280,0x12a0,0x12d0].includes(b),x=k=='-'?'':k;
+    if(v==5){const silent=i>0&&!drop;if(k=='-')o+='i';else o+=x+(silent||i==L.length-1?'':'i');drop=silent}else{o+=x+(guttural&&v==0?'a':VW[v]);drop=false}});return o})}
+function abc(){const n=S.meter,U=n==6?4:2,sc=Q[S.q][3],N=['C','^C','D','^D','E','F','^F','G','^G','A','^A','B'],CN=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'],all=order().flatMap(k=>notesOf(k).map(x=>x[2])).sort((a,b)=>a-b),md=all[all.length>>1]||60,sh=S.who==1?(md<62?12:0):(md>66?-12:0);
+  const pit=m=>{const p=N[m%12],o=Math.floor(m/12)-5,a=p[0]=='^'?'^':'=',l=p.slice(-1);return a+(o>0?l.toLowerCase()+"'".repeat(o-1):l+','.repeat(-o))};
+  const chord=(b)=>{let best='C',bs=-99;for(let r0=0;r0<12;r0++)for(const [q,iv] of [['',[0,4,7]],['m',[0,3,7]]]){let v=(r0==S.key%12?.6:0);iv.forEach(i=>v+=sc.includes(((r0+i-S.key)%12+12)%12)?1:-1.5);b.forEach(x=>x&&iv.includes(((S.key+sc[x[0]%5]-r0)%12+12)%12)&&(v+=x[1]/n));if(v>bs){bs=v;best=CN[r0]+q}}return best};
+  const bar=(b,c)=>{let o='"'+c+'"',t=0;b.slice(0,n).forEach((v,i)=>{if(!v)return;if(i>t)o+='z'+(i-t)*U;const l=Math.min(v[1],n-i);o+=pit(48+S.key+sc[v[0]%5]+12*Math.floor(v[0]/5)+sh)+l*U;t=i+l});if(t<n)o+='z'+(n-t)*U;return o+'|'};
+  let o=`X:1\nT:\nM:${n==6?'6/8':'4/4'}\nL:1/${n==6?32:16}\nQ:1/4=${Math.round(S.tempo*(n==6?1.5:1))}\nV: Vocal clef=treble name="Vocal Melody" snm="Vocal"\nV: Ins clef=treble name="Ins Melody" snm="Inst."\nK:C`;const rest=c=>'"'+c+'"z'+n*U+'|',plain='z'+n*U+'|',SN={Intro:'intro',Verse:'verse','Pre-Chorus':'pre-chorus',Chorus:'chorus',Bridge:'bridge','Instrumental Break':'interlude',Outro:'outro'};
+  S.parts.forEach(p=>{const ls=p[1].trim()?p[1].trim().split('\n').length:0,M=S.secs[p[2]||0].slice(0,ls&&ls<4?ls*2:p[0]=='Intro'?4:8);o+='\n% '+SN[p[0]];for(let i=0;i<M.length;i+=4){const g=M.slice(i,i+4),cs=g.map(chord);o+='\nV: Vocal\n'+(ls?g.map((b,j)=>bar(b,cs[j])):cs.map(rest)).join('')+'\nV: Ins\n'+(ls?g.map(()=>plain):g.map(b=>bar(b,'').slice(2))).join('')}});return o+'\n'}
+
 /* library */
 let col=null,ready=false,list=[];
 const local=()=>{try{return JSON.parse(localStorage.getItem(LIB))||[]}catch(e){return[]}};
@@ -674,7 +690,7 @@ function start(d){
   $('add').onclick=()=>{S.parts.push(['Verse','',0,'']);parts();save()};$('write').onclick=()=>{keep('המילים הוחלפו. אפשר להחזיר את הקודמות.');localWords();parts();save()};$('halt').onclick=()=>ctl&&ctl.abort();$('topic').oninput=e=>{S.topic=e.target.value;save()};
   $('back').onclick=()=>{const n=cp(S.parts);S.parts=prev;prev=n;stop();parts();save();$('amsg').textContent='הוחלפו המילים. לחיצה נוספת מחזירה.'};
   $('exc').oninput=e=>{S.exc=e.target.value;save()};$('range').onchange=e=>{S.range=e.target.value;save()};$('full').onchange=e=>{S.full=e.target.value;save()};
-  $('cs').onclick=()=>copy(styleText(),'הסגנון הועתק.');$('cl').onclick=()=>copy(lyrText(),'המילים הועתקו.');$('ce').onclick=()=>copy(S.exc,'הטקסט הועתק.');
+  $('cs').onclick=()=>copy(styleText(),'הסגנון הועתק.');$('cl').onclick=()=>copy(lyrText(),'המילים הועתקו.');const m2=async(t,ok)=>{await copy(t,ok);$('amsg2').textContent=$('msg').textContent};$('as').onclick=()=>m2(styleText(),'הסגנון הועתק.');$('al').onclick=()=>m2(lyrText(),'המילים הועתקו.');$('at').onclick=()=>m2(S.parts.map(p=>`[${p[0]}]\n${latin(p[1])}`.trim()).join('\n\n'),'המילים בלטינית הועתקו.');$('ab').onclick=()=>m2(abc(),'התווים הועתקו.');$('ce').onclick=()=>copy(S.exc,'הטקסט הועתק.');
   $('mp3').onclick=()=>window.lamejs?give('amharic-melody.mp3',mp3):say('רכיב ה-MP3 עוד נטען. נסה שוב בעוד רגע.');
   $('mid').onclick=()=>give('melody-midi.zip',()=>zip('melody.mid',midiFile()));
   $('wst').innerHTML='<option value="">כל סגנון</option>'+G.map((g,i)=>`<option value="${i}">${g[1]}</option>`).join('');$('wwho').innerHTML='<option value="">כל זמר</option>'+WHO.map((g,i)=>`<option value="${i}">${g[1]}</option>`).join('');
