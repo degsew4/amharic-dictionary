@@ -98,7 +98,7 @@ class Speaker:
                     a, v, e = L[k]; k += 1
                     if a is None: continue
                     if v is None: q.append((False, a, e))
-                    else: q += [(False, a, v)] * (v > a) + [(True, v, e)]
+                    else: q += [(False, a, v)] * int(v > a) + [(True, v, e)]
                 segs.append(q or [(True, segs[-1][-1][2] if segs else 0, (segs[-1][-1][2] if segs else 0) + .02)])
         return wav, segs, words
 
