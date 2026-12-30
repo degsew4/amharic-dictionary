@@ -48,10 +48,11 @@ def main(song, part, takes=5, bands=2, am=os.path.expanduser('~/.local/bin/acemu
         d = W / 'stems/htdemucs' / f'band{i}'; q = A.follow(P, d / 'vocals.wav'); say('הליווי עוקב אחרי הלחן:', f'{q[0]:.0%}, סטייה {q[1]:.2f} שניות, קצב {q[2]:.3f}')
         if best is None or q[0] > best[0][0]: best = (q, d)
     (hit, off, tempo), d = best
+    E = Ear(); theirs = E.score(A.pcm(d / 'vocals.wav', A.SR), [(a * tempo + off, b * tempo + off, w) for a, b, w in times])[0]; E.close(); say('להשוואה, הזמר של ACE עצמו:', theirs)
     # 4. the mix
     a = [(smooth, y, 24000)] * (y is not None) + [(dry, v, A.SR)]; names = ['song.mp3', 'song_other.mp3']
     for (s, x, r), n in zip(a, names):
         A.mix(A.retime(x, r, tempo), r, d / 'no_vocals.wav', R / n, off); say(n, 'בהירות', s)
     sf.write(W / 'v.wav', a[0][1] / np.abs(a[0][1]).max() * .8, a[0][2]); run(['ffmpeg', '-y', '-v', 'error', '-i', str(W / 'v.wav'), str(R / 'vocal.mp3')])
-    json.dump(dict(title=song['title'], shift=sh, clear_dry=dry, clear_converted=smooth, band=[hit, off, tempo], heard=[[w, h] for (_, _, w), h in zip(times, heard)]), open(R / 'report.json', 'w'), ensure_ascii=False, indent=1); say('סיום')
+    json.dump(dict(title=song['title'], shift=sh, clear_dry=dry, clear_converted=smooth, clear_ace=theirs, band=[hit, off, tempo], heard=[[w, h] for (_, _, w), h in zip(times, heard)]), open(R / 'report.json', 'w'), ensure_ascii=False, indent=1); say('סיום')
 if __name__ == '__main__': main(sys.argv[1], sys.argv[2], *map(int, sys.argv[3:5]))
