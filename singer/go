@@ -1,1 +1,1 @@
-python3 -u sing_song.py sample_song.json full 20 2>err; tail -5 err
+python3 -u nbtest.py 2>&1 | grep -v "GiB\|%|" | tail -45
