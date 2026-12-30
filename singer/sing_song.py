@@ -30,7 +30,7 @@ def main(song, part, takes=5, bands=2, am=os.path.expanduser('~/.local/bin/acemu
     # 1. the voice
     lines = (HERE / 'lines.txt').read_text(encoding='utf-8').split('\n'); say('הקול לומד לחתוך הברות'); sp = A.Speaker(); sp.m.speaking_rate = A.O['rate']; sp.study(lines + [w for w, _ in A.lines_of(P)[0]])
     E = Ear(); say(f'שר כל שורה {takes} פעמים ובוחר את הברורה')
-    v, f50, times = A.vocal(P, sp.say, ear=lambda y, w: clarity(E.hear(y), w), takes=takes, log=lambda w, s: say(max(s), w)); dry, heard = E.score(v, times); say('בהירות השירה:', dry)
+    v, f50, times = A.vocal(P, sp.say, ear=lambda y, w: clarity(E.hear(y), w), takes=takes, log=lambda w, s: say(s, w)); dry, heard = E.score(v, times); say('בהירות השירה:', dry)
     spoken = np.concatenate([np.r_[sp.say(w, 0)[0], np.zeros(2000)] for w, _ in A.lines_of(P)[0][:8]]); sf.write(W / 'dry.wav', v, A.SR); sf.write(W / 'spoken.wav', spoken, A.SR); del sp; E.close()
     # 2. a smoother singing voice
     say('המרה לקול שירה'); ck = setup(); y = convert(ck, v, f50, resample_poly(spoken, 3, 2), W); smooth = 0
