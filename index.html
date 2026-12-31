@@ -62,7 +62,7 @@ header{padding-bottom:6px}header .row{justify-content:space-between}
 #rfile{position:absolute;opacity:0;width:1px;height:1px}#rfile:focus-visible+label{outline:3px solid var(--red)}
 </style>
 <div id="res" hidden><h2 id="rt" lang="am"></h2><p id="rn"></p><p id="rs" class="small"></p>
-<div class="row"><button class="go" id="rplay">נגן את השיר</button><button id="rsend">העבר לזמר AI</button><button id="rsave">שמור בשירים שלי</button></div>
+<div class="row"><button class="go" id="rplay">נגן את השיר</button><button id="rsend">הוסף זמר</button><button id="rsave">שמור בשירים שלי</button></div>
 <h3>מה לשנות?</h3><div class="chips" id="quick"></div><label for="chg" class="small" style="display:block;margin-top:10px">או כתוב במילים</label><textarea id="chg" rows="2" placeholder="למשל: שמח יותר, מהיר יותר, זמרת"></textarea>
 <div class="row" style="margin:8px 0 18px"><button class="go" id="revise">שנה את השיר</button></div>
 <div id="sheet"></div></div>
@@ -133,15 +133,17 @@ textarea{width:100%;border:0;border-radius:10px;padding:12px;background:#fff6dc;
 <div id="parts"></div><button id="add">הוסף חלק</button></section>
 
 <style>#out textarea{font-size:16px;background:var(--card);color:var(--ink)}#out ol{padding-inline-start:22px;max-width:62ch}#msg{font-weight:700;min-height:26px}</style>
-<section id="out"><h2>זמר AI שישיר את השיר</h2>
-<div class="box" id="lab" style="margin-top:0"><h3>מעבדת השירה באמהרית</h3><p class="small">מחברת חינמית שרצה על מחשב חזק של Google. היא מנסה כמה דרכים לשיר את המילים, מאזינה לתוצאות בעזרת מודל שמבין אמהרית, ובוחרת את הברורה ביותר. זה ניסיוני: המנוע לא אומן על אמהרית.</p>
-<ol><li>לחץ על "העתק חבילת שיר".</li><li>פתח את המחברת והתחבר עם חשבון Google.</li><li>בתפריט Runtime בחר Run all, והדבק את החבילה בשלב 2.</li></ol>
-<div class="row"><button class="go" id="bnd">העתק חבילת שיר</button><a class="btn" href="https://colab.research.google.com/github/degsew4/amharic-dictionary/blob/studio-updates/amharic_singer.ipynb" target="_blank" rel="noopener">פתח את המחברת</a></div><p id="lmsg2" role="status" style="font-weight:700;min-height:24px"></p></div>
-<div class="box" id="ace"><h3>ACE Music, אתר מוכן</h3><p class="small">מנוע שירה באתר נפרד, שדורש הרשמה. בהשוואה עיוורת הוא מדורג לצד Suno. אמהרית לא מופיעה ברשימת השפות שלו, ולכן צריך לנסות ולשמוע.</p>
-<ol><li>פתח את האתר, הירשם ובחר יצירה עם מילים, Custom.</li><li>הדבק את הסגנון ב-Style ואת המילים ב-Lyrics.</li><li>אם ההגייה לא טובה, נסה שוב עם המילים באותיות לטיניות.</li><li>כדי לשמור על הלחן שלך, העלה את קובץ ה-MP3 שלמטה, או הדבק את התווים אם יש שדה Score.</li></ol>
-<div class="row"><a class="btn" href="https://acemusic.ai/create/?mode=lyrics" target="_blank" rel="noopener">פתח את ACE Music</a><button id="as">העתק סגנון</button><button id="al">העתק מילים</button><button id="at">העתק מילים בלטינית</button><button id="ab">העתק תווים</button></div><p id="amsg2" role="status" style="font-weight:700;min-height:24px"></p></div>
-<h2 style="margin-top:26px">Suno</h2>
-<h3><label for="style">טקסט לשדה Style</label></h3><textarea id="style" dir="ltr" rows="6" readonly></textarea>
+<section id="out"><h2>זמר לשיר שלך</h2>
+<div class="box" id="suno" style="margin-top:0"><p style="margin-top:0">האולפן מכין את הלחן, המילים והסגנון. Suno שר אותם. עושים את ארבעת השלבים לפי הסדר.</p>
+<ol class="steps">
+<li><b>שמור את הלחן בטלפון</b><button class="go" id="s1">שמור לחן</button></li>
+<li><b>פתח את Suno ובחר Advanced</b><span class="small">התחבר לחשבון, לחץ על Audio והעלה את הלחן ששמרת. אם יש בחירה, בחר Cover.</span><a class="btn" href="https://suno.com/create" target="_blank" rel="noopener">פתח את Suno</a></li>
+<li><b>הדבק את המילים בשדה Lyrics</b><button class="go" id="s3">העתק מילים</button></li>
+<li><b>הדבק את הסגנון בשדה Styles ולחץ Create</b><button class="go" id="s4">העתק סגנון</button></li>
+</ol><p id="smsg" role="status" style="font-weight:700;min-height:24px"></p>
+<p class="small">במסלול החינמי של Suno אפשר להאזין ולשתף בקישור, לשימוש אישי בלבד. הורדה דורשת מנוי.</p></div>
+<style>#suno .steps{list-style:none;padding:0;margin:0;counter-reset:n}#suno .steps li{counter-increment:n;position:relative;padding:12px 46px 14px 0;border-top:1px solid #1f140833;display:grid;gap:8px;justify-items:start}#suno .steps li:before{content:counter(n);position:absolute;right:0;top:12px;width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:700}#out details{margin-top:12px}#out summary{min-height:44px;padding-top:9px;font-weight:700;cursor:pointer}</style>
+<details><summary>הגדרות מתקדמות וקבצים</summary><h3><label for="style">טקסט לשדה Style</label></h3><textarea id="style" dir="ltr" rows="6" readonly></textarea>
 <p id="gender"></p>
 <h3><label for="exc">טקסט לשדה Exclude</label></h3><input type="text" id="exc" dir="ltr" style="width:100%">
 <div class="row" style="margin-top:10px"><button class="go" id="cs">העתק סגנון</button><button class="go" id="cl">העתק מילים</button><button id="ce">העתק Exclude</button></div>
@@ -157,14 +159,21 @@ textarea{width:100%;border:0;border-radius:10px;padding:12px;background:#fff6dc;
 </ol>
 <p class="small">לרוב "לחן בלבד" הוא הבחירה הטובה, כי הוא משאיר ל-Suno את ההפקה.</p>
 <p class="small">קובץ MIDI מתאים רק ל-Suno במחשב, במנוי Pro ומעלה, במצב Simple. הוא נשמר בתוך ZIP, ויש לחלץ אותו לפני ההעלאה.</p>
-<p class="small">הסולמות כאן מכוונים לפי פסנתר. נגנים אתיופים מכוונים מעט אחרת, ויש מקורות שרושמים חלק מהסולמות בתווים שונים.</p>
+<p class="small">הסולמות כאן מכוונים לפי פסנתר. נגנים אתיופים מכוונים מעט אחרת, ויש מקורות שרושמים חלק מהסולמות בתווים שונים.</p></details>
+<details><summary>זמרים אחרים, ניסיוני</summary><div class="box" id="lab" style="margin-top:0"><h3>מעבדת השירה באמהרית</h3><p class="small">מחברת חינמית שרצה על מחשב חזק של Google. קול ממוחשב שר את המילים על הלחן שלך. זה ניסיוני: ההגייה לא תמיד ברורה והקול נשמע מלאכותי.</p>
+<ol><li>לחץ על "העתק חבילת שיר".</li><li>פתח את המחברת והתחבר עם חשבון Google.</li><li>בתפריט Runtime בחר Run all, והדבק את החבילה בשלב 2.</li></ol>
+<div class="row"><button class="go" id="bnd">העתק חבילת שיר</button><a class="btn" href="https://colab.research.google.com/github/degsew4/amharic-dictionary/blob/studio-updates/amharic_singer.ipynb" target="_blank" rel="noopener">פתח את המחברת</a></div><p id="lmsg2" role="status" style="font-weight:700;min-height:24px"></p></div>
+<div class="box" id="ace"><h3>ACE Music, אתר מוכן</h3><p class="small">מנוע שירה באתר נפרד, שדורש הרשמה. בהשוואה עיוורת הוא מדורג לצד Suno. אמהרית לא מופיעה ברשימת השפות שלו, ולכן צריך לנסות ולשמוע.</p>
+<ol><li>פתח את האתר, הירשם ובחר יצירה עם מילים, Custom.</li><li>הדבק את הסגנון ב-Style ואת המילים ב-Lyrics.</li><li>אם ההגייה לא טובה, נסה שוב עם המילים באותיות לטיניות.</li><li>כדי לשמור על הלחן שלך, העלה את קובץ ה-MP3 שלמטה, או הדבק את התווים אם יש שדה Score.</li></ol>
+<div class="row"><a class="btn" href="https://acemusic.ai/create/?mode=lyrics" target="_blank" rel="noopener">פתח את ACE Music</a><button id="as">העתק סגנון</button><button id="al">העתק מילים</button><button id="at">העתק מילים בלטינית</button><button id="ab">העתק תווים</button></div><p id="amsg2" role="status" style="font-weight:700;min-height:24px"></p></div>
+</details>
 </section>
 
 <style>
 #nav{position:fixed;inset:auto 0 0;background:#1f1408;color:#fff6dc;padding:8px max(8px,calc(50vw - 480px)) calc(8px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:5px;z-index:5}
 #nav button{padding:4px 3px;background:none;font-size:15px;color:inherit}#nav [aria-pressed=true]{background:#f8c630;color:#1f1408}#nav .go{background:var(--red);padding:4px 11px}
 </style>
-<nav id="nav"><button data-v="make">יצירה</button><button data-v="mel">מנגינה</button><button data-v="voice">קול</button><button data-v="lyr">מילים</button><button data-v="out">שליחה</button><button class="go" id="song">נגן שיר</button></nav>
+<nav id="nav"><button data-v="make">יצירה</button><button data-v="mel">מנגינה</button><button data-v="voice">קול</button><button data-v="lyr">מילים</button><button data-v="out">זמר</button><button class="go" id="song">נגן שיר</button></nav>
 <script src="lame.min.js" async></script>
 <style>
 #qa{position:fixed;inset:0;z-index:20;background:#1f1408e6;display:grid;place-items:center;padding:16px;overflow:auto}#qa>div{background:#fff6dc;color:#1f1408;border-radius:16px;padding:18px;width:100%;max-width:520px}#qa button{background:#f8c630}#qa button.go{background:var(--red)}#qa ol{padding-inline-start:22px}
@@ -660,7 +669,7 @@ function all(){$('sname').value=S.name;$('topic').value=S.topic;$('wst').value=S
 const say=t=>$('msg').textContent=t;
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);say(ok)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();let r=false;try{r=document.execCommand('copy')}catch(x){}a.remove();say(r?ok:'ההעתקה נחסמה. סמן את הטקסט והעתק ידנית.')}}
 const listNow=()=>S.range=='song'?order():[S.sec];
-async function mp3(){const f=render(listNow(),S.full=='1'),e=new lamejs.Mp3Encoder(1,SR,160),o=[],a=new Int16Array(f.length);for(let i=0;i<f.length;i++)a[i]=f[i]*32767;
+async function mp3(sing){let f;if(sing===true){const m=S.mix;S.mix=[100,...m.slice(1).map(x=>x*.55)];try{f=render(order(),true)}finally{S.mix=m}}else f=render(listNow(),S.full=='1');const e=new lamejs.Mp3Encoder(1,SR,160),o=[],a=new Int16Array(f.length);for(let i=0;i<f.length;i++)a[i]=f[i]*32767;
   for(let i=0,k=0;i<a.length;i+=1152,k++){const c=e.encodeBuffer(a.subarray(i,i+1152));if(c.length)o.push(new Uint8Array(c));if(k%250==0){say(`מכין את הקובץ, ${Math.round(i/a.length*100)}%`);await new Promise(r=>setTimeout(r))}}const z=e.flush();if(z.length)o.push(new Uint8Array(z));return new Blob(o,{type:'audio/mpeg'})}
 function midiFile(){const us=Math.round(step()*2e6),L=S.meter*8,ls=listNow(),v=n=>{const o=[n&127];while(n>>=7)o.unshift(n&127|128);return o},n4=n=>[n>>>24,n>>16&255,n>>8&255,n&255];
   const chunk=t=>[77,84,114,107,...n4(t.length),...t],tr=(ch,pg,fn)=>{const ev=[],t=ch==9?[]:[0,192+ch,pg];ls.forEach((k,i)=>fn(k).forEach(([s,l,m])=>{const a=Math.round((i*L+s)*240);ev.push([a,1,m],[a+Math.max(12,Math.round(l*240)-10),0,m])}));ev.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);let p=0;ev.forEach(([a,on,m])=>{t.push(...v(a-p),(on?144:128)+ch,m,on?96:0);p=a});t.push(0,255,47,0);return chunk(t)};
@@ -699,8 +708,8 @@ function start(d){
   $('add').onclick=()=>{S.parts.push(['Verse','',0,'']);parts();save()};$('write').onclick=()=>{keep('המילים הוחלפו. אפשר להחזיר את הקודמות.');localWords();parts();save()};$('halt').onclick=()=>ctl&&ctl.abort();$('topic').oninput=e=>{S.topic=e.target.value;save()};
   $('back').onclick=()=>{const n=cp(S.parts);S.parts=prev;prev=n;stop();parts();save();$('amsg').textContent='הוחלפו המילים. לחיצה נוספת מחזירה.'};
   $('exc').oninput=e=>{S.exc=e.target.value;save()};$('range').onchange=e=>{S.range=e.target.value;save()};$('full').onchange=e=>{S.full=e.target.value;save()};
-  $('cs').onclick=()=>copy(styleText(),'הסגנון הועתק.');$('cl').onclick=()=>copy(lyrText(),'המילים הועתקו.');const m2=async(t,ok)=>{await copy(t,ok);$('amsg2').textContent=$('msg').textContent};$('bnd').onclick=async()=>{if(!S.parts.some(p=>p[1].trim()))return $('lmsg2').textContent='צור קודם שיר עם מילים.';await copy(bundle(),'החבילה הועתקה. עכשיו פתח את המחברת.');$('lmsg2').textContent=$('msg').textContent};$('as').onclick=()=>m2(styleText(),'הסגנון הועתק.');$('al').onclick=()=>m2(lyrText(),'המילים הועתקו.');$('at').onclick=()=>m2(S.parts.map(p=>`[${p[0]}]\n${latin(p[1])}`.trim()).join('\n\n'),'המילים בלטינית הועתקו.');$('ab').onclick=()=>m2(abc(),'התווים הועתקו.');$('ce').onclick=()=>copy(S.exc,'הטקסט הועתק.');
-  $('mp3').onclick=()=>window.lamejs?give('amharic-melody.mp3',mp3):say('רכיב ה-MP3 עוד נטען. נסה שוב בעוד רגע.');
+  $('cs').onclick=()=>copy(styleText(),'הסגנון הועתק.');$('cl').onclick=()=>copy(lyrText(),'המילים הועתקו.');const m2=async(t,ok)=>{await copy(t,ok);$('amsg2').textContent=$('msg').textContent};const s2=t=>$('smsg').textContent=t,words=()=>S.parts.some(p=>p[1].trim())||(s2('צור קודם שיר במסך יצירה.'),false);$('s1').onclick=async()=>{if(!words())return;if(!window.lamejs)return s2('רכיב ה-MP3 עוד נטען. נסה שוב בעוד רגע.');s2('מכין את הלחן…');const mo=new MutationObserver(()=>s2($('msg').textContent));mo.observe($('msg'),{childList:true,characterData:true,subtree:true});try{await give('amharic-melody.mp3',()=>mp3(true))}finally{setTimeout(()=>mo.disconnect(),50)}};$('s3').onclick=async()=>{if(words()){await copy(lyrText(),'המילים הועתקו. הדבק אותן ב-Lyrics.');s2($('msg').textContent)}};$('s4').onclick=async()=>{if(words()){await copy(styleText()+', clear native Amharic pronunciation','הסגנון הועתק. הדבק אותו ב-Styles.');s2($('msg').textContent)}};$('bnd').onclick=async()=>{if(!S.parts.some(p=>p[1].trim()))return $('lmsg2').textContent='צור קודם שיר עם מילים.';await copy(bundle(),'החבילה הועתקה. עכשיו פתח את המחברת.');$('lmsg2').textContent=$('msg').textContent};$('as').onclick=()=>m2(styleText(),'הסגנון הועתק.');$('al').onclick=()=>m2(lyrText(),'המילים הועתקו.');$('at').onclick=()=>m2(S.parts.map(p=>`[${p[0]}]\n${latin(p[1])}`.trim()).join('\n\n'),'המילים בלטינית הועתקו.');$('ab').onclick=()=>m2(abc(),'התווים הועתקו.');$('ce').onclick=()=>copy(S.exc,'הטקסט הועתק.');
+  $('mp3').onclick=()=>window.lamejs?give('amharic-melody.mp3',()=>mp3()):say('רכיב ה-MP3 עוד נטען. נסה שוב בעוד רגע.');
   $('mid').onclick=()=>give('melody-midi.zip',()=>zip('melody.mid',midiFile()));
   $('wst').innerHTML='<option value="">כל סגנון</option>'+G.map((g,i)=>`<option value="${i}">${g[1]}</option>`).join('');$('wwho').innerHTML='<option value="">כל זמר</option>'+WHO.map((g,i)=>`<option value="${i}">${g[1]}</option>`).join('');
   ['wst','wwho'].forEach(k=>$(k).onchange=e=>{S[k]=e.target.value;save()});
