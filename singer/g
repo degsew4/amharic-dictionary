@@ -1,0 +1,4 @@
+free -g | head -2
+pkill -STOP -f bank.py
+wget -qO check.py https://raw.githubusercontent.com/degsew4/amharic-dictionary/studio-updates/singer/check.py
+python3 -u check.py 2>err2.txt; tail -3 err2.txt
