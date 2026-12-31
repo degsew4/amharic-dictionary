@@ -1,1 +1,1 @@
-python3 -u nbtest.py 2>&1 | grep -v "GiB\|%|" | tail -45
+pip install -q pyworld uroman soundfile transformers; python3 -u sing_light.py demo_song.json demo_band.mp3 8 2>err; tail -5 err
